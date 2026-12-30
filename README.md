@@ -21,7 +21,7 @@ Works with **Antigravity**, **Claude Code**, **Codex CLI**, and **Cursor**.
   10. **Spot the Mistake** — click the erroneous word and fix realistic learner errors.
 - **Per-Clip Audio Player:** Every audio clip includes Play/Pause, a seek/scrub slider with timestamps, and independent speed control (`0.5x`–`1.5x`) with pitch preservation.
 - **Open-Source Local TTS (Switchable):**
-  - **Qwen3-TTS** (`mlx-audio` on Apple Silicon or `qwen-tts` on PyTorch) — natural intonation, multi-speaker dialogues across 10 major languages.
+  - **Qwen3-TTS** (`mlx-audio` on Apple Silicon) — natural intonation, multi-speaker dialogues across 10 major languages.
   - **Piper TTS** (`piper-tts`, ONNX CPU) — blazing fast (~3–5 sec/lesson), 50+ languages, tiny ~60 MB voice models.
   - Output as a lightweight folder (`index.html` + `audio/*.m4a` or `*.mp3`) **or** add `--embed` for a single self-contained standalone `.html` file.
 - **Auto-Populating Personal Vocabulary Bank (`vocab/<lang>.json` + `vocab/<lang>.html`):**
@@ -44,7 +44,7 @@ Works with **Antigravity**, **Claude Code**, **Codex CLI**, and **Cursor**.
 
 ### 1. Clone & Open in Your AI Coding Agent
 ```bash
-git clone <your-repo-url> language-in-your-way
+git clone https://github.com/dnlgsv/language-in-your-way.git
 cd language-in-your-way
 ```
 
