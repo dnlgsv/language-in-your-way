@@ -1,0 +1,334 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "LanguageLessonData",
+  "type": "object",
+  "required": [
+    "meta",
+    "vocab",
+    "reader",
+    "matchingRounds",
+    "gapFill",
+    "sentenceBuilder",
+    "sortingModes",
+    "readingCheck",
+    "listening",
+    "dialogues",
+    "spotMistake"
+  ],
+  "properties": {
+    "meta": {
+      "type": "object",
+      "required": ["id", "title", "targetLang", "nativeLang"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+        "title": { "type": "string" },
+        "subtitle": { "type": "string" },
+        "level": { "type": "string" },
+        "targetLang": { "type": "string", "description": "BCP-47 tag, e.g. de-DE, en-US, es-ES" },
+        "targetLangCode": { "type": "string", "description": "2-letter badge code, e.g. DE" },
+        "nativeLang": { "type": "string", "description": "2-letter native UI language, e.g. en" },
+        "specialChars": { "type": "array", "items": { "type": "string" } },
+        "flashcardTip": { "type": "string" },
+        "series": {
+          "type": "object",
+          "properties": {
+            "current": { "type": "integer", "minimum": 1 },
+            "total": { "type": "integer", "minimum": 1 },
+            "seriesTitle": { "type": "string" },
+            "prevUrl": { "type": ["string", "null"] },
+            "nextUrl": { "type": ["string", "null"] }
+          }
+        }
+      }
+    },
+    "wordGlossary": {
+      "type": "object",
+      "description": "Optional lowercase-word -> { lemma, tr, pos } mini-glossary of all remaining content words in the Reader for instant 1-click offline lookup",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["lemma", "tr"],
+        "properties": {
+          "lemma": { "type": "string" },
+          "tr": { "type": "string" },
+          "pos": { "type": "string" }
+        }
+      }
+    },
+    "vocab": {
+      "type": "array",
+      "minItems": 6,
+      "items": {
+        "type": "object",
+        "required": ["id", "word", "translation", "pos", "posLabel", "note", "example"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z0-9_]+$" },
+          "lemma": { "type": "string", "description": "Optional canonical dictionary form for cross-lesson deduplication in vocab/<lang>.json" },
+          "word": { "type": "string" },
+          "audioText": { "type": "string", "description": "Optional clean pronunciation string for TTS" },
+          "translation": { "type": "string" },
+          "pos": {
+            "type": "string",
+            "enum": ["noun", "noun-m", "noun-f", "noun-n", "noun-pl", "verb", "verb-sep", "adj", "adv", "phrase"]
+          },
+          "posLabel": { "type": "string" },
+          "note": { "type": "string" },
+          "example": { "type": "string" }
+        }
+      }
+    },
+    "reader": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["pageLabel", "paragraphs"],
+        "properties": {
+          "pageLabel": { "type": "string" },
+          "paragraphs": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": ["text", "translation"],
+              "properties": {
+                "text": { "type": "string", "description": "Target-language paragraph with {{vocabId|surface}} tags" },
+                "translation": { "type": "string" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "matchingRounds": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["title", "pairs"],
+        "properties": {
+          "title": { "type": "string" },
+          "pairs": {
+            "type": "array",
+            "minItems": 4,
+            "maxItems": 8,
+            "items": {
+              "type": "object",
+              "required": ["target", "native"],
+              "properties": {
+                "target": { "type": "string" },
+                "audioText": { "type": "string" },
+                "native": { "type": "string" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "gapFill": {
+      "type": "array",
+      "minItems": 3,
+      "items": {
+        "type": "object",
+        "required": ["id", "parts", "answers", "hint", "explanation"],
+        "properties": {
+          "id": { "type": "string" },
+          "parts": { "type": "array", "items": { "type": "string" } },
+          "answers": { "type": "array", "items": { "type": "string" } },
+          "hint": { "type": "string" },
+          "explanation": { "type": "string" }
+        }
+      }
+    },
+    "sentenceBuilder": {
+      "type": "array",
+      "minItems": 3,
+      "items": {
+        "type": "object",
+        "required": ["id", "translation", "tokens", "grammar"],
+        "properties": {
+          "id": { "type": "string" },
+          "translation": { "type": "string" },
+          "tokens": { "type": "array", "minItems": 3, "items": { "type": "string" } },
+          "grammar": { "type": "string" }
+        }
+      }
+    },
+    "sortingModes": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "title", "desc", "buckets", "items"],
+        "properties": {
+          "id": { "type": "string" },
+          "title": { "type": "string" },
+          "desc": { "type": "string" },
+          "buckets": {
+            "type": "array",
+            "minItems": 2,
+            "items": {
+              "type": "object",
+              "required": ["key", "label"],
+              "properties": {
+                "key": { "type": "string" },
+                "label": { "type": "string" },
+                "sub": { "type": "string" },
+                "cls": { "type": "string", "description": "bucket-blue | bucket-pink | bucket-green | bucket-purple | bucket-amber" }
+              }
+            }
+          },
+          "items": {
+            "type": "array",
+            "minItems": 4,
+            "items": {
+              "type": "object",
+              "required": ["word", "translation", "answer", "tip"],
+              "properties": {
+                "word": { "type": "string" },
+                "audioText": { "type": "string" },
+                "translation": { "type": "string" },
+                "answer": { "type": "string" },
+                "tip": { "type": "string" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "readingCheck": {
+      "type": "object",
+      "required": ["tfng", "mcq"],
+      "properties": {
+        "tfLabels": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["key", "label"],
+            "properties": {
+              "key": { "type": "string" },
+              "label": { "type": "string" }
+            }
+          }
+        },
+        "tfng": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "statement", "answer", "quote", "explain"],
+            "properties": {
+              "id": { "type": "string" },
+              "statement": { "type": "string" },
+              "answer": { "type": "string" },
+              "quote": { "type": "string" },
+              "explain": { "type": "string" }
+            }
+          }
+        },
+        "mcq": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "question", "options", "correct", "explain"],
+            "properties": {
+              "id": { "type": "string" },
+              "question": { "type": "string" },
+              "options": { "type": "array", "minItems": 2, "items": { "type": "string" } },
+              "correct": { "type": "integer", "minimum": 0 },
+              "explain": { "type": "string" }
+            }
+          }
+        }
+      }
+    },
+    "listening": {
+      "type": "array",
+      "minItems": 2,
+      "items": {
+        "type": "object",
+        "required": ["id", "type", "audio"],
+        "properties": {
+          "id": { "type": "string" },
+          "type": { "type": "string", "enum": ["choice", "dictation"] },
+          "audio": { "type": "string" },
+          "gender": { "type": "string", "enum": ["default", "male", "female"] },
+          "question": { "type": "string" },
+          "options": { "type": "array", "items": { "type": "string" } },
+          "correct": { "type": "integer" },
+          "explain": { "type": "string" },
+          "prompt": { "type": "string" },
+          "template": { "type": "string" },
+          "answer": { "type": "string" },
+          "hint": { "type": "string" }
+        }
+      }
+    },
+    "dialogues": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "title", "subtitle", "turns"],
+        "properties": {
+          "id": { "type": "string" },
+          "title": { "type": "string" },
+          "subtitle": { "type": "string" },
+          "turns": {
+            "type": "array",
+            "minItems": 2,
+            "items": {
+              "type": "object",
+              "required": ["speaker", "side"],
+              "properties": {
+                "speaker": { "type": "string" },
+                "side": { "type": "string", "enum": ["left", "right"] },
+                "gender": { "type": "string", "enum": ["default", "male", "female"] },
+                "text": { "type": "string" },
+                "hint": { "type": "string" },
+                "options": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": ["text", "ok", "note"],
+                    "properties": {
+                      "text": { "type": "string" },
+                      "ok": { "type": "boolean" },
+                      "note": { "type": "string" }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "spotMistake": {
+      "type": "array",
+      "minItems": 3,
+      "items": {
+        "type": "object",
+        "required": ["id", "translation", "words", "errorIndex", "options", "corrected", "explain"],
+        "properties": {
+          "id": { "type": "string" },
+          "translation": { "type": "string" },
+          "words": { "type": "array", "items": { "type": "string" } },
+          "errorIndex": { "type": "integer", "minimum": 0 },
+          "options": {
+            "type": "array",
+            "minItems": 2,
+            "items": {
+              "type": "object",
+              "required": ["label", "ok"],
+              "properties": {
+                "label": { "type": "string" },
+                "ok": { "type": "boolean" }
+              }
+            }
+          },
+          "corrected": { "type": "string" },
+          "explain": { "type": "string" }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,3013 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>__PAGE_TITLE__</title>
+  <style>
+    :root {
+      --bg: #f6f5f0;
+      --surface: #ffffff;
+      --surface-2: #f0eee7;
+      --surface-hover: #eae7dd;
+      --border: #e2dfd5;
+      --text: #181c24;
+      --text-muted: #5a6272;
+      --primary: #2563eb;
+      --primary-soft: #eff6ff;
+      --primary-hover: #1d4ed8;
+      --success: #059669;
+      --success-soft: #ecfdf5;
+      --error: #dc2626;
+      --error-soft: #fef2f2;
+      --warn: #d97706;
+      --warn-soft: #fffbeb;
+      --der: #2563eb;
+      --der-bg: #eff6ff;
+      --die: #db2777;
+      --die-bg: #fdf2f8;
+      --das: #059669;
+      --das-bg: #ecfdf5;
+      --verb: #7c3aed;
+      --verb-bg: #f5f3ff;
+      --adj: #d97706;
+      --adj-bg: #fffbeb;
+      --radius: 14px;
+      --radius-sm: 10px;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+      --shadow-lg: 0 12px 32px rgba(15, 23, 42, 0.12);
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Inter", Helvetica, Arial, sans-serif;
+      --font-serif: Georgia, "Times New Roman", serif;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0f131a;
+      --surface: #171d27;
+      --surface-2: #202836;
+      --surface-hover: #283244;
+      --border: #2c3648;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --primary: #60a5fa;
+      --primary-soft: rgba(59, 130, 246, 0.15);
+      --primary-hover: #93c5fd;
+      --success: #34d399;
+      --success-soft: rgba(16, 185, 129, 0.15);
+      --error: #f87171;
+      --error-soft: rgba(239, 68, 68, 0.15);
+      --warn: #fbbf24;
+      --warn-soft: rgba(245, 158, 11, 0.15);
+      --der: #60a5fa;
+      --der-bg: rgba(59, 130, 246, 0.16);
+      --die: #f472b6;
+      --die-bg: rgba(236, 72, 153, 0.16);
+      --das: #34d399;
+      --das-bg: rgba(16, 185, 129, 0.16);
+      --verb: #a78bfa;
+      --verb-bg: rgba(139, 92, 246, 0.16);
+      --adj: #fbbf24;
+      --adj-bg: rgba(245, 158, 11, 0.16);
+      --shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
+      --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.55);
+    }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); font-family: var(--font); line-height: 1.55; -webkit-font-smoothing: antialiased; }
+    button, input, select { font-family: inherit; }
+
+    /* Top Header */
+    .topbar {
+      position: sticky; top: 0; z-index: 40;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+      box-shadow: var(--shadow);
+    }
+    .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .brand-icon {
+      width: 38px; height: 38px; border-radius: 11px; flex-shrink: 0;
+      background: linear-gradient(135deg, #2563eb, #7c3aed);
+      color: #fff; display: grid; place-items: center; font-weight: 800; font-size: 15px;
+      letter-spacing: -0.5px;
+    }
+    .brand-text { min-width: 0; }
+    .brand-title { font-weight: 700; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .brand-sub { font-size: 12px; color: var(--text-muted); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600;
+      background: var(--surface-2); color: var(--text-muted);
+    }
+    .badge-primary { background: var(--primary-soft); color: var(--primary); }
+    .badge-success { background: var(--success-soft); color: var(--success); }
+    .badge-warn { background: var(--warn-soft); color: var(--warn); }
+
+    .topbar-progress { flex: 1; max-width: 300px; display: flex; flex-direction: column; gap: 4px; }
+    .progress-label { display: flex; justify-content: space-between; font-size: 12px; color: var(--text-muted); font-weight: 600; }
+    .progress-track { height: 8px; background: var(--surface-2); border-radius: 999px; overflow: hidden; }
+    .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--primary), #10b981); border-radius: 999px; transition: width 0.35s ease; }
+
+    .topbar-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .icon-btn {
+      border: 1px solid var(--border); background: var(--surface); color: var(--text);
+      padding: 7px 11px; border-radius: 10px; font-size: 13px; font-weight: 600;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: all 0.15s ease;
+    }
+    .icon-btn:hover { background: var(--surface-2); border-color: var(--primary); }
+    .icon-btn.active { background: var(--primary-soft); color: var(--primary); border-color: var(--primary); }
+
+    /* Series banner */
+    .series-bar {
+      max-width: 1240px; margin: 14px auto 0; padding: 0 20px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+      font-size: 13px; color: var(--text-muted);
+    }
+    .series-bar a { color: var(--primary); text-decoration: none; font-weight: 600; }
+    .series-bar a:hover { text-decoration: underline; }
+
+    /* Layout */
+    .app-shell {
+      max-width: 1240px; margin: 0 auto; padding: 18px 20px 28px;
+      display: grid; grid-template-columns: 264px minmax(0, 1fr); gap: 22px; align-items: start;
+    }
+    .sidebar {
+      position: sticky; top: 78px;
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 12px; box-shadow: var(--shadow);
+      max-height: calc(100vh - 98px); overflow-y: auto;
+    }
+    .sidebar-section-label {
+      font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em;
+      color: var(--text-muted); padding: 8px 10px 4px;
+    }
+    .nav-item {
+      width: 100%; border: none; background: transparent; color: var(--text);
+      padding: 10px 12px; border-radius: 10px; text-align: left; cursor: pointer;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      font-size: 13.5px; font-weight: 500; transition: all 0.15s ease; margin-bottom: 2px;
+    }
+    .nav-item:hover { background: var(--surface-2); }
+    .nav-item.active { background: var(--primary-soft); color: var(--primary); font-weight: 700; }
+    .nav-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .nav-emoji { font-size: 16px; width: 22px; text-align: center; flex-shrink: 0; }
+    .nav-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .nav-status {
+      font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 999px;
+      background: var(--surface-2); color: var(--text-muted); flex-shrink: 0;
+    }
+    .nav-item.done .nav-status { background: var(--success-soft); color: var(--success); }
+
+    /* Main Panel */
+    .main-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 28px; box-shadow: var(--shadow); min-height: 540px;
+    }
+    .section-header {
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 16px;
+      padding-bottom: 18px; margin-bottom: 22px; border-bottom: 1px solid var(--border); flex-wrap: wrap;
+    }
+    .section-header h1 { margin: 0 0 4px; font-size: 22px; letter-spacing: -0.02em; }
+    .section-header p { margin: 0; font-size: 14px; color: var(--text-muted); }
+    .header-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    /* Buttons */
+    .btn {
+      border: 1px solid var(--border); background: var(--surface); color: var(--text);
+      padding: 9px 16px; border-radius: 10px; font-size: 14px; font-weight: 600;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      transition: all 0.15s ease;
+    }
+    .btn:hover:not(:disabled) { background: var(--surface-2); }
+    .btn:disabled { opacity: 0.48; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); border-color: var(--primary-hover); }
+    .btn-success { background: var(--success); color: #fff; border-color: var(--success); }
+    .btn-ghost { border-color: transparent; background: transparent; }
+    .btn-sm { padding: 6px 11px; font-size: 12.5px; border-radius: 8px; }
+
+    /* Inline Audio Player (Play/Pause + Seek Slider + Time + Per-Clip Speed) */
+    .audio-player {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: var(--surface); color: var(--text);
+      border: 1px solid var(--border); border-radius: 10px;
+      padding: 5px 10px; max-width: 100%; min-width: 240px;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .audio-player.is-playing {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.14);
+    }
+    .audio-player.full { display: flex; width: 100%; }
+    .audio-player.compact { min-width: 210px; padding: 4px 8px; gap: 6px; }
+    .ap-play {
+      width: 30px; height: 30px; border-radius: 999px; flex-shrink: 0;
+      border: none; background: var(--primary); color: #fff;
+      display: inline-grid; place-items: center; font-size: 12px;
+      cursor: pointer; transition: transform 0.12s ease, background 0.15s ease;
+      padding: 0; line-height: 1;
+    }
+    .ap-play:hover { background: var(--primary-hover); transform: scale(1.05); }
+    .audio-player.compact .ap-play { width: 26px; height: 26px; font-size: 11px; }
+    .ap-seek {
+      flex: 1; min-width: 72px; height: 5px; margin: 0;
+      accent-color: var(--primary); cursor: pointer;
+    }
+    .ap-seek:disabled { opacity: 0.4; cursor: not-allowed; }
+    .ap-time {
+      font-size: 11.5px; font-variant-numeric: tabular-nums;
+      color: var(--text-muted); white-space: nowrap; flex-shrink: 0;
+      min-width: 66px; text-align: center;
+    }
+    .audio-player.compact .ap-time { font-size: 11px; min-width: 58px; }
+    .ap-speed {
+      border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+      border-radius: 7px; padding: 3px 5px; font-size: 11.5px; font-weight: 700;
+      cursor: pointer; flex-shrink: 0; outline: none;
+    }
+    .ap-speed:hover, .ap-speed:focus { border-color: var(--primary); }
+    .audio-dock {
+      margin-top: 14px; padding: 10px 14px; border-radius: 12px;
+      background: var(--bg); border: 1px solid var(--border);
+      display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+    }
+    .audio-dock-label { font-size: 12.5px; font-weight: 600; color: var(--text-muted); }
+
+    .section-footer {
+      margin-top: 28px; padding-top: 18px; border-top: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    }
+
+    /* Feedback banners */
+    .feedback {
+      margin-top: 14px; padding: 12px 15px; border-radius: 11px; font-size: 14px;
+      border: 1px solid transparent; display: flex; align-items: flex-start; gap: 10px;
+    }
+    .feedback.ok { background: var(--success-soft); border-color: rgba(5, 150, 105, 0.25); color: var(--text); }
+    .feedback.bad { background: var(--error-soft); border-color: rgba(220, 38, 38, 0.25); color: var(--text); }
+    .feedback.info { background: var(--primary-soft); border-color: rgba(37, 99, 235, 0.25); color: var(--text); }
+    .feedback.warn { background: var(--warn-soft); border-color: rgba(217, 119, 6, 0.3); color: var(--text); }
+
+    /* ================= 1. READER ================= */
+    .reader-layout { display: grid; grid-template-columns: minmax(0, 1fr) 290px; gap: 22px; align-items: start; }
+    .book-page {
+      background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 22px 24px; margin-bottom: 16px;
+    }
+    .page-tag {
+      font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em;
+      color: var(--text-muted); margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center;
+    }
+    .para-block { margin-bottom: 16px; padding-bottom: 14px; border-bottom: 1px dashed var(--border); }
+    .para-block:last-child { margin-bottom: 0; padding-bottom: 0; border-bottom: none; }
+    .para-text { font-family: var(--font-serif); font-size: 17.5px; line-height: 1.75; margin: 0 0 8px; }
+    .para-tools { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .para-translation {
+      margin-top: 10px; padding: 10px 13px; border-radius: 10px;
+      background: var(--surface); border-left: 3px solid var(--primary);
+      font-size: 14px; color: var(--text-muted); display: none;
+    }
+    .para-translation.open { display: block; }
+    .vocab-token {
+      background: var(--primary-soft); color: var(--primary);
+      border-bottom: 2px solid rgba(37, 99, 235, 0.38);
+      padding: 1px 4px; border-radius: 5px; cursor: pointer; font-weight: 700;
+      transition: all 0.15s ease;
+    }
+    .vocab-token:hover, .vocab-token.selected { background: var(--primary); color: #fff; border-bottom-color: transparent; }
+    .vocab-token.known-hint {
+      background: transparent; color: inherit; font-weight: inherit;
+      border-bottom: 1.5px dotted var(--border); padding: 0 2px; border-radius: 3px;
+    }
+    .vocab-token.known-hint:hover, .vocab-token.known-hint.selected {
+      background: var(--surface-2); color: var(--text); border-bottom-color: var(--primary);
+    }
+    .word-plain { border-radius: 4px; cursor: pointer; transition: background 0.12s ease; }
+    .word-plain:hover { background: var(--surface-2); }
+    .sel-popover {
+      position: fixed; z-index: 90; width: 320px; max-width: calc(100vw - 24px);
+      background: var(--surface); color: var(--text);
+      border: 1.5px solid var(--primary); border-radius: 14px;
+      padding: 14px; box-shadow: var(--shadow-lg); display: none;
+    }
+    .sel-popover.open { display: block; }
+    .sel-pop-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 6px; }
+    .sel-pop-phrase { font-weight: 800; font-size: 15.5px; line-height: 1.25; }
+    .sel-pop-gloss { font-size: 13.5px; color: var(--primary); font-weight: 600; margin-bottom: 8px; }
+    .sel-pop-ctx {
+      font-family: var(--font-serif); font-size: 12.5px; color: var(--text-muted);
+      background: var(--bg); padding: 6px 9px; border-radius: 8px; margin-bottom: 10px;
+      max-height: 60px; overflow-y: auto;
+    }
+    .sel-pop-input {
+      width: 100%; padding: 7px 10px; border-radius: 8px; margin-bottom: 7px;
+      border: 1px solid var(--border); background: var(--bg); color: var(--text);
+      font-size: 13.5px; outline: none;
+    }
+    .sel-pop-input:focus { border-color: var(--primary); }
+
+    .vocab-inspector {
+      position: sticky; top: 96px;
+      background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 18px;
+    }
+    .pos-pill {
+      display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 700;
+      background: var(--surface-2); color: var(--text-muted);
+    }
+    .pos-noun-m { background: var(--der-bg); color: var(--der); }
+    .pos-noun-f { background: var(--die-bg); color: var(--die); }
+    .pos-noun-n { background: var(--das-bg); color: var(--das); }
+    .pos-noun, .pos-noun-pl { background: var(--warn-soft); color: var(--warn); }
+    .pos-verb, .pos-verb-sep { background: var(--verb-bg); color: var(--verb); }
+    .pos-adj, .pos-adv, .pos-phrase { background: var(--adj-bg); color: var(--adj); }
+
+    /* ================= 2. FLASHCARDS ================= */
+    .filter-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; }
+    .pill-tab {
+      border: 1px solid var(--border); background: var(--surface); color: var(--text-muted);
+      padding: 6px 13px; border-radius: 999px; font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    .pill-tab.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    .flashcard-stage { max-width: 560px; margin: 10px auto 0; perspective: 1200px; }
+    .flashcard {
+      position: relative; min-height: 290px; cursor: pointer;
+      transform-style: preserve-3d; transition: transform 0.52s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .flashcard.flipped { transform: rotateY(180deg); }
+    .card-face {
+      position: absolute; inset: 0; backface-visibility: hidden;
+      background: var(--bg); border: 1.5px solid var(--border); border-radius: 18px;
+      padding: 28px; display: flex; flex-direction: column; justify-content: space-between;
+      box-shadow: var(--shadow);
+    }
+    .card-back { transform: rotateY(180deg); background: var(--surface-2); }
+    .card-word { font-size: 30px; font-weight: 800; text-align: center; letter-spacing: -0.02em; margin: 12px 0; }
+    .card-trans { font-size: 24px; font-weight: 700; text-align: center; color: var(--primary); margin: 8px 0; }
+    .card-example {
+      font-family: var(--font-serif); font-size: 15px; text-align: center; color: var(--text-muted);
+      background: var(--surface); padding: 10px 14px; border-radius: 10px; border: 1px solid var(--border);
+    }
+    .flashcard-actions { display: flex; justify-content: center; gap: 12px; margin-top: 18px; flex-wrap: wrap; }
+
+    /* ================= 3. MATCHING ================= */
+    .match-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 12px; }
+    .match-col { display: flex; flex-direction: column; gap: 10px; }
+    .match-item {
+      border: 1.5px solid var(--border); background: var(--bg); color: var(--text);
+      padding: 14px 16px; border-radius: 12px; font-size: 15px; font-weight: 600;
+      text-align: left; cursor: pointer; transition: all 0.15s ease;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .match-item:hover:not(:disabled) { border-color: var(--primary); background: var(--primary-soft); }
+    .match-item.selected { border-color: var(--primary); background: var(--primary-soft); box-shadow: 0 0 0 3px rgba(37,99,235,0.16); }
+    .match-item.matched { border-color: var(--success); background: var(--success-soft); color: var(--success); cursor: default; opacity: 0.78; }
+    .match-item.wrong { border-color: var(--error); background: var(--error-soft); animation: shake 0.32s ease; }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+
+    /* ================= 4. GAP FILL ================= */
+    .word-bank {
+      display: flex; flex-wrap: wrap; gap: 8px; padding: 14px;
+      background: var(--bg); border: 1px solid var(--border); border-radius: 12px; margin-bottom: 18px;
+    }
+    .chip {
+      border: 1.5px solid var(--border); background: var(--surface); color: var(--text);
+      padding: 7px 13px; border-radius: 10px; font-size: 14.5px; font-weight: 600;
+      cursor: pointer; transition: all 0.15s ease; user-select: none;
+    }
+    .chip:hover:not(:disabled) { border-color: var(--primary); background: var(--primary-soft); }
+    .chip.used { opacity: 0.35; pointer-events: none; text-decoration: line-through; }
+    .gap-card {
+      background: var(--bg); border: 1px solid var(--border); border-radius: 12px;
+      padding: 16px 18px; margin-bottom: 12px;
+    }
+    .gap-sentence { font-size: 16.5px; line-height: 2.05; }
+    .gap-slot {
+      display: inline-flex; align-items: center; justify-content: center; min-width: 112px;
+      padding: 2px 10px; margin: 0 3px; border-radius: 8px;
+      border: 1.5px dashed var(--primary); background: var(--surface); color: var(--primary);
+      font-weight: 700; cursor: pointer; vertical-align: baseline; transition: all 0.15s ease;
+    }
+    .gap-slot.active-slot { box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.22); border-style: solid; }
+    .gap-slot.ok { border-color: var(--success); background: var(--success-soft); color: var(--success); border-style: solid; }
+    .gap-slot.bad { border-color: var(--error); background: var(--error-soft); color: var(--error); border-style: solid; }
+    .gap-input {
+      width: 145px; padding: 4px 10px; margin: 0 3px; border-radius: 8px;
+      border: 1.5px solid var(--border); background: var(--surface); color: var(--text);
+      font-size: 15.5px; font-weight: 600; outline: none;
+    }
+    .gap-input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37,99,235,0.18); }
+    .gap-input.ok { border-color: var(--success); background: var(--success-soft); }
+    .gap-input.bad { border-color: var(--error); background: var(--error-soft); }
+    .umlaut-bar { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
+    .umlaut-btn {
+      border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+      width: 34px; height: 32px; border-radius: 8px; font-weight: 700; cursor: pointer;
+    }
+    .umlaut-btn:hover { border-color: var(--primary); background: var(--primary-soft); }
+
+    /* ================= 5. SENTENCE BUILDER ================= */
+    .builder-card {
+      background: var(--bg); border: 1px solid var(--border); border-radius: 14px;
+      padding: 20px; margin-bottom: 16px;
+    }
+    .builder-zone {
+      min-height: 58px; padding: 10px 12px; border-radius: 11px;
+      border: 2px dashed var(--border); background: var(--surface);
+      display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 12px 0;
+    }
+    .builder-zone.ok { border-color: var(--success); background: var(--success-soft); border-style: solid; }
+    .builder-zone.bad { border-color: var(--error); background: var(--error-soft); border-style: solid; }
+    .builder-pool { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+
+    /* ================= 6. SORTING ================= */
+    .sort-stage { text-align: center; padding: 12px 0; }
+    .sort-prompt-card {
+      max-width: 420px; margin: 0 auto 22px; padding: 26px 22px;
+      background: var(--bg); border: 1.5px solid var(--border); border-radius: 16px;
+      box-shadow: var(--shadow);
+    }
+    .sort-word { font-size: 28px; font-weight: 800; margin-bottom: 6px; }
+    .sort-hint { font-size: 14px; color: var(--text-muted); }
+    .bucket-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; max-width: 640px; margin: 0 auto; }
+    .bucket-btn {
+      padding: 18px 14px; border-radius: 14px; border: 2px solid var(--border);
+      background: var(--surface); color: var(--text); font-size: 18px; font-weight: 800;
+      cursor: pointer; transition: all 0.15s ease; display: flex; flex-direction: column; align-items: center; gap: 4px;
+    }
+    .bucket-btn small { font-size: 12px; font-weight: 500; color: var(--text-muted); }
+    .bucket-btn:hover:not(:disabled) { transform: translateY(-2px); box-shadow: var(--shadow); }
+    .bucket-btn:disabled { cursor: default; opacity: 0.72; }
+    .bucket-blue, .bucket-der { border-color: rgba(37,99,235,0.4); color: var(--der); background: var(--der-bg); }
+    .bucket-pink, .bucket-die { border-color: rgba(219,39,119,0.4); color: var(--die); background: var(--die-bg); }
+    .bucket-green, .bucket-das { border-color: rgba(5,150,105,0.4); color: var(--das); background: var(--das-bg); }
+    .bucket-purple, .bucket-haben { border-color: rgba(124,58,237,0.4); color: var(--verb); background: var(--verb-bg); }
+    .bucket-amber, .bucket-sein { border-color: rgba(217,119,6,0.4); color: var(--adj); background: var(--adj-bg); }
+    .sort-log { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 20px; }
+
+    /* ================= 7. READING CHECK ================= */
+    .quiz-item {
+      background: var(--bg); border: 1px solid var(--border); border-radius: 12px;
+      padding: 16px 18px; margin-bottom: 12px;
+    }
+    .quiz-q { font-size: 15.5px; font-weight: 600; margin-bottom: 12px; }
+    .tf-group { display: flex; gap: 8px; flex-wrap: wrap; }
+    .opt-btn {
+      border: 1.5px solid var(--border); background: var(--surface); color: var(--text);
+      padding: 9px 14px; border-radius: 10px; font-size: 14px; font-weight: 600;
+      cursor: pointer; text-align: left; transition: all 0.15s ease;
+    }
+    .opt-btn:hover:not(:disabled) { border-color: var(--primary); background: var(--primary-soft); }
+    .opt-btn.ok { border-color: var(--success); background: var(--success-soft); color: var(--success); }
+    .opt-btn.bad { border-color: var(--error); background: var(--error-soft); color: var(--error); }
+    .mc-stack { display: grid; gap: 8px; }
+    .quote-proof {
+      margin-top: 10px; font-size: 13.5px; color: var(--text-muted);
+      padding: 8px 12px; border-radius: 8px; background: var(--surface); border-left: 3px solid var(--success);
+    }
+
+    /* ================= 8. LISTENING ================= */
+    .audio-card {
+      background: var(--bg); border: 1px solid var(--border); border-radius: 14px;
+      padding: 18px; margin-bottom: 14px;
+    }
+    .audio-controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+    .dictation-input {
+      width: 100%; padding: 11px 14px; border-radius: 10px;
+      border: 1.5px solid var(--border); background: var(--surface); color: var(--text);
+      font-size: 15.5px; outline: none; margin-bottom: 10px;
+    }
+    .dictation-input:focus { border-color: var(--primary); }
+
+    /* ================= 9. DIALOGUE ================= */
+    .chat-box {
+      background: var(--bg); border: 1px solid var(--border); border-radius: 14px;
+      padding: 18px; display: flex; flex-direction: column; gap: 12px; min-height: 280px;
+    }
+    .bubble-row { display: flex; flex-direction: column; max-width: 82%; }
+    .bubble-row.left { align-self: flex-start; }
+    .bubble-row.right { align-self: flex-end; align-items: flex-end; }
+    .speaker-name { font-size: 11.5px; font-weight: 700; color: var(--text-muted); margin: 0 6px 3px; }
+    .bubble {
+      padding: 11px 15px; border-radius: 14px; font-size: 15px;
+      background: var(--surface); border: 1px solid var(--border);
+      display: flex; flex-direction: column; align-items: stretch; gap: 8px;
+    }
+    .bubble-row.right .bubble { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .bubble-row.right .audio-player { border-color: rgba(255,255,255,0.28); }
+    .reply-picker { margin-top: 14px; padding-top: 14px; border-top: 1px dashed var(--border); }
+
+    /* ================= 10. SPOT MISTAKE ================= */
+    .mistake-card {
+      background: var(--bg); border: 1px solid var(--border); border-radius: 14px;
+      padding: 18px; margin-bottom: 14px;
+    }
+    .token-sentence { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 12px; }
+    .word-tok {
+      border: 1.5px solid var(--border); background: var(--surface); color: var(--text);
+      padding: 6px 10px; border-radius: 9px; font-size: 16px; font-weight: 600; cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .word-tok:hover:not(:disabled) { border-color: var(--primary); background: var(--primary-soft); }
+    .word-tok.flagged { border-color: var(--warn); background: var(--warn-soft); color: var(--warn); }
+    .word-tok.fixed { border-color: var(--success); background: var(--success-soft); color: var(--success); }
+    .word-tok.miss { border-color: var(--error); background: var(--error-soft); animation: shake 0.3s ease; }
+
+    /* ================= SUMMARY ================= */
+    .stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px; margin-bottom: 22px; }
+    .stat-box {
+      background: var(--bg); border: 1px solid var(--border); border-radius: 14px;
+      padding: 18px; text-align: center;
+    }
+    .stat-num { font-size: 30px; font-weight: 800; color: var(--primary); }
+    .stat-label { font-size: 13px; color: var(--text-muted); margin-top: 2px; }
+
+    /* Responsive */
+    @media (max-width: 960px) {
+      .app-shell { grid-template-columns: 1fr; padding: 14px; }
+      .sidebar {
+        position: static; max-height: none; display: flex; gap: 6px; overflow-x: auto; padding: 8px;
+      }
+      .sidebar-section-label { display: none; }
+      .nav-item { width: auto; flex-shrink: 0; margin-bottom: 0; }
+      .reader-layout { grid-template-columns: 1fr; }
+      .vocab-inspector { position: static; }
+      .topbar-progress { display: none; }
+    }
+    @media (max-width: 640px) {
+      .main-card { padding: 18px; }
+      .match-grid { grid-template-columns: 1fr; }
+      .brand-sub { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon" id="brandCode">LN</div>
+      <div class="brand-text">
+        <div class="brand-title" id="lessonTitle">Lesson</div>
+        <div class="brand-sub">
+          <span class="badge badge-primary" id="lessonLevel">A1–A2</span>
+          <span class="badge" id="ttsBadge">Audio</span>
+          <span id="lessonSubtitle"></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="topbar-progress">
+      <div class="progress-label">
+        <span>Lesson Progress</span>
+        <span id="progressText">0% · 0 XP</span>
+      </div>
+      <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+    </div>
+
+    <div class="topbar-actions">
+      <a class="icon-btn" id="vocabHubLink" href="#" style="display:none;text-decoration:none;" title="Open master vocabulary hub">Vocabulary</a>
+      <button class="icon-btn" id="speedBtn" title="Default playback speed">🔊 1.0x</button>
+      <button class="icon-btn" id="themeBtn" title="Toggle theme">🌙</button>
+      <button class="icon-btn" id="resetBtn" title="Reset entire lesson">↺</button>
+    </div>
+  </header>
+
+  <div id="seriesBar"></div>
+
+  <div class="app-shell">
+    <nav class="sidebar" id="sidebar"></nav>
+    <main class="main-card" id="mainView"></main>
+  </div>
+  <div class="sel-popover" id="selPopover"></div>
+
+  <script>
+  /* ==========================================================================
+     LESSON_DATA — GENERATED BY language-lesson-builder
+     ========================================================================== */
+  const LESSON_DATA = /*__LESSON_DATA_PLACEHOLDER__*/;
+
+  /* ==========================================================================
+     UNIVERSAL LESSON ENGINE
+     - Open-source TTS audio playback (Qwen3-TTS / Piper) with per-clip scrubber & speed
+     - Graceful browser Web Speech API fallback when built without audio files
+     - Free navigation across 10 exercise formats + per-exercise reset + Vocab Bank sync
+     ========================================================================== */
+  const STORAGE_KEY = "liyw_state_" + LESSON_DATA.meta.id;
+  const SHARED_VOCAB_KEY = "liyw_vocab_" + LESSON_DATA.meta.targetLang;
+  const TARGET_CODE = (LESSON_DATA.meta.targetLangCode || LESSON_DATA.meta.targetLang.split("-")[0] || "LN").toUpperCase();
+  const NATIVE_CODE = (LESSON_DATA.meta.nativeLang || "en").toUpperCase();
+  const SPECIAL_CHARS = Array.isArray(LESSON_DATA.meta.specialChars) ? LESSON_DATA.meta.specialChars : [];
+  const AUDIO_MAP = LESSON_DATA.audio || {};
+  const AUDIO_META = LESSON_DATA.audioMeta || { engine: "none", voice: "" };
+  const WORD_GLOSSARY = LESSON_DATA.wordGlossary || {};
+  const HAS_PREGENERATED_AUDIO = Object.keys(AUDIO_MAP).length > 0;
+  let autoSyncOnline = false;
+  let serverCaps = { llmAvailable: false, llmModel: null, ttsAvailable: false };
+  let autoSyncTimer = null;
+
+  const MODULES = [
+    { id: "reader", emoji: "📖", title: "1. Interactive Reader", group: "Learn" },
+    { id: "flashcards", emoji: "🃏", title: "2. Flashcards", group: "Learn" },
+    { id: "matching", emoji: "🔗", title: "3. Word Matching", group: "Practice" },
+    { id: "gapfill", emoji: "✍️", title: "4. Fill in the Gaps", group: "Practice" },
+    { id: "builder", emoji: "🧩", title: "5. Sentence Builder", group: "Practice" },
+    { id: "sorting", emoji: "🗂️", title: "6. Grammar Sorting", group: "Practice" },
+    { id: "reading", emoji: "🧐", title: "7. Reading Check", group: "Comprehension" },
+    { id: "listening", emoji: "🎧", title: "8. Listening Lab", group: "Comprehension" },
+    { id: "dialogue", emoji: "💬", title: "9. Dialogue Role-Play", group: "Speaking & Editing" },
+    { id: "mistake", emoji: "🔎", title: "10. Spot the Mistake", group: "Speaking & Editing" },
+    { id: "summary", emoji: "🏆", title: "Summary & Glossary", group: "Results" }
+  ];
+
+  function defaultState() {
+    return {
+      activeTab: "reader",
+      theme: "light",
+      ttsRate: 1.0,
+      xp: 0,
+      correctCount: 0,
+      attemptCount: 0,
+      customWords: [],
+      reader: { clickedVocab: [], showAllTr: false, selectedVocabId: (LESSON_DATA.vocab[0] && LESSON_DATA.vocab[0].id) || null },
+      flashcards: { known: [], review: [], filter: "all", idx: 0, flipped: false },
+      matching: { round: 0, matchedRounds: [] },
+      gapfill: { mode: "bank", solvedIds: [] },
+      builder: { solvedIds: [] },
+      sorting: { modeIdx: 0, solvedModes: [] },
+      reading: { answered: {} },
+      listening: { solvedIds: [] },
+      dialogue: { sceneIdx: 0, solvedScenes: [] },
+      mistake: { solvedIds: [] }
+    };
+  }
+
+  let state = loadState();
+  let ui = freshUiState();
+
+  function freshUiState() {
+    return {
+      clipRates: {},
+      lastPlayed: null,
+      matchLeft: null,
+      matchRight: null,
+      matchMatched: new Set(),
+      matchOrderRight: [],
+      gapValues: {},
+      gapActive: null,
+      gapChecked: false,
+      builderPlaced: {},
+      builderChecked: {},
+      sortQueue: [],
+      sortIdx: 0,
+      sortDone: [],
+      sortAnswered: null,
+      sortError: null,
+      dialogueStep: 0,
+      dialogueAwaitingNext: null,
+      dialogueError: null,
+      mistakeFlagged: {},
+      mistakeFeedback: {},
+      listeningAnswers: {},
+      listeningFeedback: {}
+    };
+  }
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return defaultState();
+      return deepMerge(defaultState(), JSON.parse(raw));
+    } catch (e) {
+      return defaultState();
+    }
+  }
+  function deepMerge(base, override) {
+    const out = { ...base };
+    for (const k of Object.keys(override || {})) {
+      if (base[k] && typeof base[k] === "object" && !Array.isArray(base[k]) && typeof override[k] === "object" && !Array.isArray(override[k])) {
+        out[k] = deepMerge(base[k], override[k]);
+      } else {
+        out[k] = override[k];
+      }
+    }
+    return out;
+  }
+  function saveState() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+  }
+
+  /* ---- Cross-lesson Vocabulary Bank Sync ---- */
+  function loadSharedVocabStatuses() {
+    const shared = readSharedVocab();
+    LESSON_DATA.vocab.forEach(v => {
+      const k = v.lemmaKey || v.id;
+      const st = (shared.statuses && shared.statuses[k]) || v.bankStatus;
+      if (st === "known") {
+        if (!state.flashcards.known.includes(v.id)) state.flashcards.known.push(v.id);
+        state.flashcards.review = state.flashcards.review.filter(x => x !== v.id);
+      } else if (st === "review") {
+        if (!state.flashcards.review.includes(v.id) && !state.flashcards.known.includes(v.id)) {
+          state.flashcards.review.push(v.id);
+        }
+      }
+    });
+  }
+
+  function readSharedVocab() {
+    try {
+      const raw = localStorage.getItem(SHARED_VOCAB_KEY);
+      return raw ? JSON.parse(raw) : { targetLang: LESSON_DATA.meta.targetLang, statuses: {}, exportedToAnki: [] };
+    } catch (e) {
+      return { targetLang: LESSON_DATA.meta.targetLang, statuses: {}, exportedToAnki: [] };
+    }
+  }
+
+  function isWordKnown(v) {
+    return state.flashcards.known.includes(v.id) || v.bankStatus === "known";
+  }
+
+  function syncVocabStatus(vocabObj, status) {
+    if (!vocabObj) return;
+    const key = vocabObj.lemmaKey || vocabObj.id;
+    vocabObj.bankStatus = status;
+    const shared = readSharedVocab();
+    shared.targetLang = LESSON_DATA.meta.targetLang;
+    shared.updatedAt = new Date().toISOString();
+    shared.statuses = shared.statuses || {};
+    shared.statuses[key] = status;
+    try { localStorage.setItem(SHARED_VOCAB_KEY, JSON.stringify(shared)); } catch (e) {}
+
+    if (autoSyncOnline) {
+      clearTimeout(autoSyncTimer);
+      autoSyncTimer = setTimeout(() => {
+        fetch(`/api/vocab/${encodeURIComponent(LESSON_DATA.meta.targetLang)}/sync`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ statuses: { [key]: status } })
+        }).catch(() => {});
+      }, 250);
+    }
+  }
+
+  async function probeAutoSyncServer() {
+    if (!location.protocol.startsWith("http")) return;
+    try {
+      const r = await fetch("/api/health", { cache: "no-store" });
+      if (r.ok) {
+        const h = await r.json();
+        autoSyncOnline = true;
+        serverCaps = {
+          llmAvailable: Boolean(h.llmAvailable),
+          llmModel: h.llmModel || null,
+          ttsAvailable: Boolean(h.ttsAvailable)
+        };
+        const vr = await fetch(`/api/vocab/${encodeURIComponent(LESSON_DATA.meta.targetLang)}`, { cache: "no-store" });
+        if (vr.ok) {
+          const remote = await vr.json();
+          if (remote && remote.entries) {
+            LESSON_DATA.vocab.forEach(v => {
+              const e = remote.entries[v.lemmaKey || v.id];
+              if (!e) return;
+              v.bankStatus = e.status;
+              if (e.status === "known") {
+                if (!state.flashcards.known.includes(v.id)) state.flashcards.known.push(v.id);
+                state.flashcards.review = state.flashcards.review.filter(x => x !== v.id);
+              } else if (e.status === "review") {
+                if (!state.flashcards.review.includes(v.id)) state.flashcards.review.push(v.id);
+                state.flashcards.known = state.flashcards.known.filter(x => x !== v.id);
+              }
+            });
+            saveState();
+            updateHeader();
+            renderMain();
+          }
+        }
+      }
+    } catch (e) {}
+  }
+
+  function hydrateCustomWords() {
+    const list = Array.isArray(state.customWords) ? state.customWords : [];
+    list.forEach(cw => {
+      if (!cw || !cw.id) return;
+      if (!LESSON_DATA.vocab.some(v => v.id === cw.id)) {
+        LESSON_DATA.vocab.push(cw);
+      }
+      if (cw.audioUrl) {
+        AUDIO_MAP["vocab_" + cw.id] = cw.audioUrl;
+      }
+    });
+  }
+
+  function registerCustomWordInLesson(entry, audioUrl) {
+    const item = {
+      id: entry.id || ("u_" + Date.now().toString(36)),
+      lemmaKey: entry.lemmaKey || entry.id,
+      lemma: entry.lemma || entry.word,
+      word: entry.word || entry.lemma,
+      audioText: entry.audioText || entry.lemma || entry.word,
+      translation: entry.translation || "(pending AI translation)",
+      pos: entry.pos || "phrase",
+      posLabel: entry.posLabel || "phrase",
+      note: entry.note || "Added from reader.",
+      example: entry.example || (entry.examples && entry.examples[0] && entry.examples[0].text) || "",
+      bankStatus: "new",
+      audioUrl: audioUrl || null
+    };
+    const existingIdx = LESSON_DATA.vocab.findIndex(v => v.id === item.id || (v.lemmaKey && v.lemmaKey === item.lemmaKey));
+    if (existingIdx >= 0) {
+      LESSON_DATA.vocab[existingIdx] = { ...LESSON_DATA.vocab[existingIdx], ...item };
+    } else {
+      LESSON_DATA.vocab.push(item);
+    }
+    if (audioUrl) {
+      AUDIO_MAP["vocab_" + item.id] = audioUrl;
+    }
+    state.customWords = (state.customWords || []).filter(x => x.id !== item.id);
+    state.customWords.push(item);
+    state.reader.selectedVocabId = item.id;
+    if (!state.reader.clickedVocab.includes(item.id)) state.reader.clickedVocab.push(item.id);
+    const shared = readSharedVocab();
+    shared.statuses = shared.statuses || {};
+    shared.statuses[item.lemmaKey] = "learning";
+    shared.customWords = (shared.customWords || []).filter(x => x.lemmaKey !== item.lemmaKey);
+    shared.customWords.push({
+      ...item,
+      lessonId: LESSON_DATA.meta.id,
+      lessonTitle: LESSON_DATA.meta.title
+    });
+    try { localStorage.setItem(SHARED_VOCAB_KEY, JSON.stringify(shared)); } catch (e) {}
+    saveState();
+    updateHeader();
+    renderMain();
+    playAudio("vocab_" + item.id, item.audioText);
+  }
+
+  function exportVocabProgressJson() {
+    const shared = readSharedVocab();
+    shared.statuses = shared.statuses || {};
+    LESSON_DATA.vocab.forEach(v => {
+      const key = v.lemmaKey || v.id;
+      if (state.flashcards.known.includes(v.id)) shared.statuses[key] = "known";
+      else if (state.flashcards.review.includes(v.id)) shared.statuses[key] = "review";
+      else if (!shared.statuses[key]) shared.statuses[key] = "learning";
+    });
+    if (Array.isArray(state.customWords) && state.customWords.length) {
+      const existingCustom = Array.isArray(shared.customWords) ? shared.customWords : [];
+      const byKey = {};
+      existingCustom.forEach(c => { byKey[c.lemmaKey || c.id] = c; });
+      state.customWords.forEach(c => {
+        byKey[c.lemmaKey || c.id] = {
+          ...c,
+          lessonId: LESSON_DATA.meta.id,
+          lessonTitle: LESSON_DATA.meta.title
+        };
+      });
+      shared.customWords = Object.values(byKey);
+    }
+    shared.targetLang = LESSON_DATA.meta.targetLang;
+    shared.updatedAt = new Date().toISOString();
+    const blob = new Blob([JSON.stringify(shared, null, 2)], { type: "application/json;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `vocab-progress-${LESSON_DATA.meta.targetLang}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  function recordResult(isCorrect, xpGain = 10) {
+    state.attemptCount += 1;
+    if (isCorrect) {
+      state.correctCount += 1;
+      state.xp += xpGain;
+    }
+    saveState();
+    updateHeader();
+  }
+
+  /* ===================== AUDIO PLAYER (PER-CLIP SPEED + SEEK SLIDER) ===================== */
+  const SPEED_OPTIONS = [0.5, 0.75, 0.85, 1.0, 1.25, 1.5];
+  let activePlayer = null;
+  let cachedVoices = [];
+  function refreshVoices() {
+    if (!("speechSynthesis" in window)) return;
+    cachedVoices = window.speechSynthesis.getVoices() || [];
+  }
+  if ("speechSynthesis" in window) {
+    refreshVoices();
+    window.speechSynthesis.onvoiceschanged = refreshVoices;
+  }
+
+  function fmtTime(sec) {
+    if (!isFinite(sec) || sec < 0) return "0:00";
+    const s = Math.floor(sec);
+    const m = Math.floor(s / 60);
+    const r = s % 60;
+    return `${m}:${r < 10 ? "0" : ""}${r}`;
+  }
+
+  function getClipRate(clipId) {
+    return (clipId && ui.clipRates[clipId]) ? ui.clipRates[clipId] : (state.ttsRate || 1.0);
+  }
+
+  function stopAllAudio() {
+    if (activePlayer) {
+      try {
+        activePlayer.audio.pause();
+        if (activePlayer.el) {
+          activePlayer.el.classList.remove("is-playing");
+          const btn = activePlayer.el.querySelector(".ap-play");
+          if (btn) btn.textContent = "▶";
+        }
+      } catch (e) {}
+      activePlayer = null;
+    }
+    if ("speechSynthesis" in window) {
+      try { window.speechSynthesis.cancel(); } catch (e) {}
+    }
+  }
+
+  function renderAudioPlayer(clipId, fallbackText, opts = {}) {
+    const rate = getClipRate(clipId);
+    const hasFile = Boolean(clipId && AUDIO_MAP[clipId]);
+    const cls = ["audio-player", opts.full ? "full" : "", opts.compact ? "compact" : ""].filter(Boolean).join(" ");
+    const stopProp = opts.stopProp ? ' onclick="event.stopPropagation()"' : "";
+    return `
+      <div class="${cls}" data-ap-clip="${escapeHtml(clipId || "")}" data-ap-fallback="${escapeHtml(fallbackText || "")}"${stopProp}>
+        <button type="button" class="ap-play" title="Play / Pause" aria-label="Play or pause">▶</button>
+        <input type="range" class="ap-seek" min="0" max="1000" value="0" step="1" ${hasFile ? "" : 'disabled title="Scrubbing requires generated audio files"'} aria-label="Seek audio" />
+        <span class="ap-time">${hasFile ? "0:00 / --:--" : "TTS"}</span>
+        <select class="ap-speed" title="Playback speed" aria-label="Playback speed">
+          ${SPEED_OPTIONS.map(s => `<option value="${s}" ${Math.abs(rate - s) < 0.01 ? "selected" : ""}>${s}x</option>`).join("")}
+        </select>
+      </div>`;
+  }
+
+  function bindAudioPlayers(root) {
+    root.querySelectorAll(".audio-player").forEach(el => {
+      const clipId = el.dataset.apClip;
+      const fallbackText = el.dataset.apFallback;
+      const src = clipId ? AUDIO_MAP[clipId] : null;
+      const playBtn = el.querySelector(".ap-play");
+      const seek = el.querySelector(".ap-seek");
+      const timeEl = el.querySelector(".ap-time");
+      const speedSel = el.querySelector(".ap-speed");
+
+      let audio = null;
+      let seeking = false;
+
+      function updateTimeUi(cur, dur) {
+        if (!isFinite(dur) || dur <= 0) {
+          timeEl.textContent = `${fmtTime(cur)} / --:--`;
+          return;
+        }
+        timeEl.textContent = `${fmtTime(cur)} / ${fmtTime(dur)}`;
+        if (!seeking) {
+          seek.value = String(Math.round((cur / dur) * 1000));
+        }
+      }
+
+      function ensureAudio() {
+        if (audio || !src) return audio;
+        audio = new Audio(src);
+        audio.preload = "metadata";
+        audio.playbackRate = getClipRate(clipId);
+        audio.preservesPitch = true;
+        audio.webkitPreservesPitch = true;
+
+        audio.addEventListener("loadedmetadata", () => updateTimeUi(audio.currentTime || 0, audio.duration));
+        audio.addEventListener("timeupdate", () => updateTimeUi(audio.currentTime || 0, audio.duration));
+        audio.addEventListener("ended", () => {
+          el.classList.remove("is-playing");
+          playBtn.textContent = "▶";
+          if (isFinite(audio.duration)) {
+            seek.value = "0";
+            updateTimeUi(0, audio.duration);
+          }
+          if (activePlayer && activePlayer.audio === audio) activePlayer = null;
+        });
+        audio.addEventListener("pause", () => {
+          el.classList.remove("is-playing");
+          playBtn.textContent = "▶";
+        });
+        audio.addEventListener("play", () => {
+          el.classList.add("is-playing");
+          playBtn.textContent = "⏸";
+        });
+        return audio;
+      }
+
+      if (src) ensureAudio();
+
+      playBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        if (!src) {
+          stopAllAudio();
+          if (fallbackText) speakBrowserFallback(fallbackText, Number(speedSel.value));
+          return;
+        }
+        const a = ensureAudio();
+        if (activePlayer && activePlayer.audio === a && !a.paused) {
+          a.pause();
+          return;
+        }
+        stopAllAudio();
+        a.playbackRate = Number(speedSel.value);
+        a.preservesPitch = true;
+        a.webkitPreservesPitch = true;
+        if (isFinite(a.duration) && a.currentTime >= a.duration - 0.05) {
+          a.currentTime = 0;
+        }
+        activePlayer = { audio: a, el, clipId };
+        a.play().catch(() => {
+          if (fallbackText) speakBrowserFallback(fallbackText, Number(speedSel.value));
+        });
+      });
+
+      const startSeek = () => { seeking = true; };
+      const endSeek = () => { seeking = false; };
+      seek.addEventListener("pointerdown", startSeek);
+      seek.addEventListener("pointerup", endSeek);
+      seek.addEventListener("pointercancel", endSeek);
+      seek.addEventListener("click", (e) => e.stopPropagation());
+      seek.addEventListener("input", (e) => {
+        e.stopPropagation();
+        if (!src) return;
+        const a = ensureAudio();
+        if (isFinite(a.duration) && a.duration > 0) {
+          const target = (Number(seek.value) / 1000) * a.duration;
+          timeEl.textContent = `${fmtTime(target)} / ${fmtTime(a.duration)}`;
+        }
+      });
+      seek.addEventListener("change", (e) => {
+        e.stopPropagation();
+        seeking = false;
+        if (!src) return;
+        const a = ensureAudio();
+        const applySeek = () => {
+          if (isFinite(a.duration) && a.duration > 0) {
+            a.currentTime = (Number(seek.value) / 1000) * a.duration;
+            updateTimeUi(a.currentTime, a.duration);
+          }
+        };
+        if (isFinite(a.duration) && a.duration > 0) applySeek();
+        else a.addEventListener("loadedmetadata", applySeek, { once: true });
+      });
+
+      speedSel.addEventListener("click", (e) => e.stopPropagation());
+      speedSel.addEventListener("change", (e) => {
+        e.stopPropagation();
+        const rate = Number(speedSel.value);
+        if (clipId) ui.clipRates[clipId] = rate;
+        if (audio) {
+          audio.playbackRate = rate;
+          audio.preservesPitch = true;
+          audio.webkitPreservesPitch = true;
+        }
+      });
+    });
+  }
+
+  function playAudio(clipId, fallbackText, rateOverride) {
+    ui.lastPlayed = { clipId, text: fallbackText };
+    const mounted = clipId ? document.querySelector(`.audio-player[data-ap-clip="${clipId}"]`) : null;
+    if (mounted) {
+      if (rateOverride) {
+        ui.clipRates[clipId] = rateOverride;
+        const sel = mounted.querySelector(".ap-speed");
+        if (sel) sel.value = String(rateOverride);
+      }
+      const btn = mounted.querySelector(".ap-play");
+      if (btn) { btn.click(); return; }
+    }
+    stopAllAudio();
+    const rate = rateOverride || getClipRate(clipId);
+    const src = clipId ? AUDIO_MAP[clipId] : null;
+    if (src) {
+      try {
+        const audio = new Audio(src);
+        audio.playbackRate = rate;
+        audio.preservesPitch = true;
+        audio.webkitPreservesPitch = true;
+        activePlayer = { audio, el: null, clipId };
+        audio.play().catch(() => {
+          if (fallbackText) speakBrowserFallback(fallbackText, rate);
+        });
+        return;
+      } catch (e) {}
+    }
+    if (fallbackText) speakBrowserFallback(fallbackText, rate);
+  }
+
+  function speakBrowserFallback(text, rate) {
+    if (!("speechSynthesis" in window)) return;
+    try {
+      const clean = String(text).replace(/\{\{[^|]+\|([^}]+)\}\}/g, "$1");
+      const u = new SpeechSynthesisUtterance(clean);
+      u.lang = LESSON_DATA.meta.targetLang;
+      u.rate = rate || state.ttsRate || 1.0;
+      const prefix = LESSON_DATA.meta.targetLang.split("-")[0].toLowerCase();
+      const preferred = cachedVoices.find(v => v.lang.toLowerCase() === LESSON_DATA.meta.targetLang.toLowerCase())
+        || cachedVoices.find(v => v.lang.toLowerCase().startsWith(prefix));
+      if (preferred) u.voice = preferred;
+      window.speechSynthesis.speak(u);
+    } catch (e) {}
+  }
+
+  function escapeHtml(s) {
+    return String(s)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+  function shuffle(arr) {
+    const a = [...arr];
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  function getModuleProgress(id) {
+    switch (id) {
+      case "reader": {
+        const c = state.reader.clickedVocab.length;
+        const target = Math.min(8, Math.max(1, LESSON_DATA.vocab.length));
+        return { label: `${c}/${LESSON_DATA.vocab.length}`, done: c >= target, ratio: Math.min(1, c / target) };
+      }
+      case "flashcards": {
+        const k = state.flashcards.known.length;
+        const total = Math.max(1, LESSON_DATA.vocab.length);
+        return { label: `${k}/${LESSON_DATA.vocab.length}`, done: k >= Math.min(10, total), ratio: Math.min(1, k / total) };
+      }
+      case "matching": {
+        const d = state.matching.matchedRounds.length;
+        const t = Math.max(1, LESSON_DATA.matchingRounds.length);
+        return { label: `${d}/${LESSON_DATA.matchingRounds.length}`, done: d >= t, ratio: d / t };
+      }
+      case "gapfill": {
+        const d = state.gapfill.solvedIds.length;
+        const t = Math.max(1, LESSON_DATA.gapFill.length);
+        return { label: `${d}/${LESSON_DATA.gapFill.length}`, done: d >= t, ratio: d / t };
+      }
+      case "builder": {
+        const d = state.builder.solvedIds.length;
+        const t = Math.max(1, LESSON_DATA.sentenceBuilder.length);
+        return { label: `${d}/${LESSON_DATA.sentenceBuilder.length}`, done: d >= t, ratio: d / t };
+      }
+      case "sorting": {
+        const d = state.sorting.solvedModes.length;
+        const t = Math.max(1, LESSON_DATA.sortingModes.length);
+        return { label: `${d}/${LESSON_DATA.sortingModes.length}`, done: d >= t, ratio: d / t };
+      }
+      case "reading": {
+        const t = Math.max(1, LESSON_DATA.readingCheck.tfng.length + LESSON_DATA.readingCheck.mcq.length);
+        const d = Object.keys(state.reading.answered).length;
+        return { label: `${d}/${t}`, done: d >= t, ratio: d / t };
+      }
+      case "listening": {
+        const d = state.listening.solvedIds.length;
+        const t = Math.max(1, LESSON_DATA.listening.length);
+        return { label: `${d}/${LESSON_DATA.listening.length}`, done: d >= t, ratio: d / t };
+      }
+      case "dialogue": {
+        const d = state.dialogue.solvedScenes.length;
+        const t = Math.max(1, LESSON_DATA.dialogues.length);
+        return { label: `${d}/${LESSON_DATA.dialogues.length}`, done: d >= t, ratio: d / t };
+      }
+      case "mistake": {
+        const d = state.mistake.solvedIds.length;
+        const t = Math.max(1, LESSON_DATA.spotMistake.length);
+        return { label: `${d}/${LESSON_DATA.spotMistake.length}`, done: d >= t, ratio: d / t };
+      }
+      default:
+        return { label: "★", done: false, ratio: 0 };
+    }
+  }
+
+  function getOverallPercent() {
+    const core = MODULES.filter(m => m.id !== "summary");
+    const sum = core.reduce((acc, m) => acc + getModuleProgress(m.id).ratio, 0);
+    return Math.round((sum / core.length) * 100);
+  }
+
+  function renderHeaderStatic() {
+    document.title = LESSON_DATA.meta.title + " | Interactive Lesson";
+    document.getElementById("brandCode").textContent = TARGET_CODE;
+    document.getElementById("lessonTitle").textContent = LESSON_DATA.meta.title;
+    document.getElementById("lessonLevel").textContent = LESSON_DATA.meta.level || "A1–B1";
+    document.getElementById("lessonSubtitle").textContent = LESSON_DATA.meta.subtitle || "";
+
+    const ttsBadge = document.getElementById("ttsBadge");
+    if (HAS_PREGENERATED_AUDIO) {
+      const label = AUDIO_META.engine === "qwen" ? "Qwen3-TTS" : AUDIO_META.engine === "piper" ? "Piper TTS" : "Audio";
+      ttsBadge.textContent = label + (AUDIO_META.embedded ? " · Embedded" : "");
+      ttsBadge.className = "badge badge-success";
+    } else {
+      ttsBadge.textContent = "Browser TTS fallback";
+      ttsBadge.className = "badge badge-warn";
+    }
+
+    const hubLink = document.getElementById("vocabHubLink");
+    if (hubLink && LESSON_DATA.meta.vocabHubUrl) {
+      hubLink.href = LESSON_DATA.meta.vocabHubUrl;
+      hubLink.style.display = "inline-flex";
+    }
+
+    const sBar = document.getElementById("seriesBar");
+    const ser = LESSON_DATA.meta.series;
+    if (ser && ser.total > 1) {
+      sBar.innerHTML = `
+        <div class="series-bar">
+          <span>Lesson Series: <strong>Part ${ser.current} of ${ser.total}</strong>${ser.seriesTitle ? " · " + escapeHtml(ser.seriesTitle) : ""}</span>
+          <div style="display:flex;gap:14px;">
+            ${ser.prevUrl ? `<a href="${escapeHtml(ser.prevUrl)}">← Previous Part</a>` : ""}
+            ${ser.nextUrl ? `<a href="${escapeHtml(ser.nextUrl)}">Next Part →</a>` : ""}
+          </div>
+        </div>`;
+    }
+  }
+
+  function updateHeader() {
+    const pct = getOverallPercent();
+    document.getElementById("progressFill").style.width = pct + "%";
+    document.getElementById("progressText").textContent = `${pct}% · ${state.xp} XP`;
+    document.getElementById("speedBtn").textContent = `🔊 ${state.ttsRate.toFixed(2).replace(/\.00$/, ".0")}x`;
+    document.getElementById("themeBtn").textContent = state.theme === "dark" ? "☀️" : "🌙";
+    document.documentElement.setAttribute("data-theme", state.theme);
+    renderSidebar();
+  }
+
+  function renderSidebar() {
+    const sb = document.getElementById("sidebar");
+    let html = "";
+    let lastGroup = "";
+    for (const m of MODULES) {
+      if (m.group !== lastGroup) {
+        html += `<div class="sidebar-section-label">${escapeHtml(m.group)}</div>`;
+        lastGroup = m.group;
+      }
+      const p = getModuleProgress(m.id);
+      const isActive = state.activeTab === m.id;
+      html += `
+        <button class="nav-item ${isActive ? "active" : ""} ${p.done ? "done" : ""}" data-tab="${m.id}">
+          <span class="nav-left"><span class="nav-emoji">${m.emoji}</span><span class="nav-title">${escapeHtml(m.title)}</span></span>
+          <span class="nav-status">${p.done ? "✓" : escapeHtml(p.label)}</span>
+        </button>`;
+    }
+    sb.innerHTML = html;
+    sb.querySelectorAll("[data-tab]").forEach(btn => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+    });
+  }
+
+  function switchTab(tabId) {
+    stopAllAudio();
+    closeSelPopover();
+    state.activeTab = tabId;
+    saveState();
+    initTabTransientState(tabId);
+    updateHeader();
+    renderMain();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function initTabTransientState(tabId) {
+    if (tabId === "matching") initMatchingRound(state.matching.round);
+    if (tabId === "sorting") initSortingMode(state.sorting.modeIdx);
+    if (tabId === "dialogue") { ui.dialogueStep = 0; ui.dialogueAwaitingNext = null; ui.dialogueError = null; }
+  }
+
+  function sectionFooterHtml(prevId, nextId) {
+    const prevMod = MODULES.find(m => m.id === prevId);
+    const nextMod = MODULES.find(m => m.id === nextId);
+    return `
+      <div class="section-footer">
+        <div>${prevMod ? `<button class="btn" onclick="switchTab('${prevMod.id}')">← ${escapeHtml(prevMod.title)}</button>` : ""}</div>
+        <div>${nextMod ? `<button class="btn btn-primary" onclick="switchTab('${nextMod.id}')">Next: ${escapeHtml(nextMod.title)} →</button>` : ""}</div>
+      </div>`;
+  }
+
+  function renderMain() {
+    const view = document.getElementById("mainView");
+    const idx = MODULES.findIndex(m => m.id === state.activeTab);
+    const prevId = idx > 0 ? MODULES[idx - 1].id : null;
+    const nextId = idx < MODULES.length - 1 ? MODULES[idx + 1].id : null;
+
+    switch (state.activeTab) {
+      case "reader": renderReader(view, prevId, nextId); break;
+      case "flashcards": renderFlashcards(view, prevId, nextId); break;
+      case "matching": renderMatching(view, prevId, nextId); break;
+      case "gapfill": renderGapFill(view, prevId, nextId); break;
+      case "builder": renderBuilder(view, prevId, nextId); break;
+      case "sorting": renderSorting(view, prevId, nextId); break;
+      case "reading": renderReadingCheck(view, prevId, nextId); break;
+      case "listening": renderListening(view, prevId, nextId); break;
+      case "dialogue": renderDialogue(view, prevId, nextId); break;
+      case "mistake": renderMistake(view, prevId, nextId); break;
+      case "summary": renderSummary(view, prevId, nextId); break;
+    }
+    bindAudioPlayers(view);
+  }
+
+  /* ===================== 1. INTERACTIVE READER ===================== */
+  function closeSelPopover() {
+    const pop = document.getElementById("selPopover");
+    if (pop) { pop.classList.remove("open"); pop.innerHTML = ""; }
+  }
+
+  function extractEnclosingSentence(paraText, phrase) {
+    const cleanPara = paraText.replace(/\s+/g, " ").trim();
+    const sentences = cleanPara.split(/(?<=[.!?„“"])\s+/);
+    const lowerP = phrase.toLowerCase();
+    const hit = sentences.find(s => s.toLowerCase().includes(lowerP));
+    return (hit || cleanPara).slice(0, 260);
+  }
+
+  function openSelPopover(phrase, contextSentence, anchorRect) {
+    const pop = document.getElementById("selPopover");
+    if (!pop) return;
+    const cleanPhrase = phrase.replace(/\s+/g, " ").trim();
+    if (!cleanPhrase || cleanPhrase.length > 120) return;
+
+    const glossKey = cleanPhrase.toLowerCase().replace(/^[„“"«»(.,!?;:]+|[„“"«»).,!?;:]+$/g, "");
+    const gloss = WORD_GLOSSARY[glossKey] || null;
+    const preTr = gloss ? gloss.tr : "";
+    const preLemma = gloss ? gloss.lemma : cleanPhrase;
+    const prePos = gloss ? gloss.pos : "phrase";
+
+    const canLlm = autoSyncOnline && serverCaps.llmAvailable;
+    const llmShort = serverCaps.llmModel ? serverCaps.llmModel.split("/").pop() : "Local LLM";
+
+    pop.innerHTML = `
+      <div class="sel-pop-head">
+        <div>
+          <div class="sel-pop-phrase">${escapeHtml(preLemma)}</div>
+          ${preLemma.toLowerCase() !== cleanPhrase.toLowerCase() ? `<div style="font-size:11.5px;color:var(--text-muted);">in text: ${escapeHtml(cleanPhrase)}</div>` : ""}
+        </div>
+        <button type="button" class="btn btn-sm btn-ghost" id="selPopClose" style="padding:2px 6px;">✕</button>
+      </div>
+      ${preTr ? `<div class="sel-pop-gloss">${escapeHtml(preTr)}</div>` : ""}
+      <div class="sel-pop-ctx">"${escapeHtml(contextSentence)}"</div>
+
+      ${canLlm ? `
+        <button type="button" class="btn btn-primary btn-sm" id="selAiAddBtn" style="width:100%;margin-bottom:8px;">
+          ✨ Analyze (${escapeHtml(llmShort.replace(/-MLX-4bit|-4bit/i, ""))}) + Audio & Add
+        </button>
+        <div style="font-size:11.5px;color:var(--text-muted);text-align:center;margin-bottom:6px;">or enter manually:</div>
+      ` : ""}
+
+      <input class="sel-pop-input" id="selTrInput" value="${escapeHtml(preTr)}" placeholder="Translation (optional — AI can enrich later)" />
+      <input class="sel-pop-input" id="selNoteInput" value="" placeholder="Grammar / usage note (optional)" />
+      <div style="display:flex;gap:8px;">
+        <button type="button" class="btn ${canLlm ? "" : "btn-primary"} btn-sm" id="selManualAddBtn" style="flex:1;">
+          + Add to Learning
+        </button>
+      </div>
+      <div id="selPopStatus" style="font-size:12px;color:var(--text-muted);margin-top:6px;"></div>
+    `;
+
+    const topPos = Math.min(window.innerHeight - 280, Math.max(12, anchorRect.bottom + 8));
+    const leftPos = Math.min(window.innerWidth - 336, Math.max(12, anchorRect.left));
+    pop.style.top = topPos + "px";
+    pop.style.left = leftPos + "px";
+    pop.classList.add("open");
+
+    document.getElementById("selPopClose").addEventListener("click", closeSelPopover);
+
+    async function submitWord(useLlm) {
+      const trVal = (document.getElementById("selTrInput").value || "").trim();
+      const noteVal = (document.getElementById("selNoteInput").value || "").trim();
+      const statusEl = document.getElementById("selPopStatus");
+      const aiBtn = document.getElementById("selAiAddBtn");
+      const manBtn = document.getElementById("selManualAddBtn");
+      if (aiBtn) aiBtn.disabled = true;
+      if (manBtn) manBtn.disabled = true;
+
+      if (autoSyncOnline) {
+        statusEl.textContent = useLlm ? "Analyzing with local LLM and synthesizing audio..." : "Saving and synthesizing audio...";
+        try {
+          const resp = await fetch(`/api/vocab/${encodeURIComponent(LESSON_DATA.meta.targetLang)}/add`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              phrase: cleanPhrase,
+              lemma: useLlm ? "" : preLemma,
+              word: useLlm ? "" : preLemma,
+              translation: useLlm ? "" : trVal,
+              pos: useLlm ? "" : prePos,
+              note: noteVal,
+              example: contextSentence,
+              lessonId: LESSON_DATA.meta.id,
+              lessonTitle: LESSON_DATA.meta.title,
+              nativeLang: LESSON_DATA.meta.nativeLang || "en",
+              useLlm
+            })
+          });
+          const data = await resp.json();
+          if (!resp.ok || !data.ok) throw new Error(data.error || "Server error");
+          closeSelPopover();
+          registerCustomWordInLesson(data.entry, data.audioUrl);
+          return;
+        } catch (err) {
+          statusEl.textContent = "Server error (" + err.message + "), saving locally...";
+        }
+      }
+
+      const slug = glossKey.replace(/[^a-z0-9äöüß]+/gi, "_").replace(/^_|_$/g, "").slice(0, 32) || ("w_" + Date.now().toString(36));
+      closeSelPopover();
+      registerCustomWordInLesson({
+        id: "u_" + slug,
+        lemmaKey: glossKey || slug,
+        lemma: preLemma,
+        word: preLemma,
+        audioText: preLemma,
+        translation: trVal || "(pending AI translation)",
+        pos: prePos,
+        posLabel: gloss ? (prePos.startsWith("noun") ? "noun" : prePos === "verb" ? "verb" : "word") : "phrase",
+        note: noteVal || (trVal ? "Added from reader." : "Added offline — export progress so AI can enrich translation & audio."),
+        example: contextSentence
+      }, null);
+    }
+
+    const aiBtn = document.getElementById("selAiAddBtn");
+    if (aiBtn) aiBtn.addEventListener("click", () => submitWord(true));
+    document.getElementById("selManualAddBtn").addEventListener("click", () => submitWord(false));
+  }
+
+  function formatAnnotatedText(raw) {
+    const placeholders = [];
+    const withSlots = raw.replace(/\{\{([a-z0-9_]+)\|([^}]+)\}\}/g, (_, id, label) => {
+      const idx = placeholders.length;
+      const sel = state.reader.selectedVocabId === id ? "selected" : "";
+      const vObj = LESSON_DATA.vocab.find(v => v.id === id);
+      const quiet = vObj && isWordKnown(vObj) ? "known-hint" : "";
+      placeholders.push(
+        `<span class="vocab-token ${quiet} ${sel}" data-vid="${id}" title="${quiet ? "Already known (click to inspect)" : ""}">${escapeHtml(label)}</span>`
+      );
+      return `\u0000${idx}\u0000`;
+    });
+
+    const escaped = escapeHtml(withSlots).replace(/&[a-z]+;|([A-Za-zÀ-ÖØ-öø-ÿÄÖÜäöüß]+)/g, (m, w) => {
+      if (!w) return m;
+      return `<span class="word-plain" data-w="${w.toLowerCase()}">${w}</span>`;
+    });
+
+    return escaped
+      .replace(/\u0000(\d+)\u0000/g, (_, idx) => placeholders[Number(idx)])
+      .replace(/\n/g, "<br>");
+  }
+
+  function renderReader(view, prevId, nextId) {
+    const selVocab = LESSON_DATA.vocab.find(v => v.id === state.reader.selectedVocabId) || LESSON_DATA.vocab[0];
+    let pagesHtml = "";
+    LESSON_DATA.reader.forEach((pg, pi) => {
+      let paras = "";
+      pg.paragraphs.forEach((p, idx) => {
+        const pid = `p_${pi}_${idx}`;
+        const clipId = `para_${pi}_${idx}`;
+        const plainTarget = p.text.replace(/\{\{[^|]+\|([^}]+)\}\}/g, "$1");
+        paras += `
+          <div class="para-block">
+            <p class="para-text">${formatAnnotatedText(p.text)}</p>
+            <div class="para-tools">
+              ${renderAudioPlayer(clipId, plainTarget)}
+              <button class="btn btn-sm" data-toggle-tr="${pid}">Translation</button>
+            </div>
+            <div class="para-translation ${state.reader.showAllTr ? "open" : ""}" id="${pid}">${escapeHtml(p.translation).replace(/\n/g, "<br>")}</div>
+          </div>`;
+      });
+      pagesHtml += `<div class="book-page"><div class="page-tag"><span>${escapeHtml(pg.pageLabel)}</span></div>${paras}</div>`;
+    });
+
+    const isReview = selVocab && state.flashcards.review.includes(selVocab.id);
+
+    view.innerHTML = `
+      <div class="section-header">
+        <div>
+          <h1>📖 Interactive Reader — ${escapeHtml(LESSON_DATA.meta.title)}</h1>
+          <p>Click <strong>any</strong> word or highlight any phrase to look up its meaning and add it to your vocabulary.</p>
+        </div>
+        <div class="header-controls">
+          <button class="btn btn-sm ${state.reader.showAllTr ? "btn-primary" : ""}" id="toggleAllTrBtn">
+            ${state.reader.showAllTr ? "Hide All Translations" : "Show All Translations"}
+          </button>
+          <button class="btn btn-sm" id="resetReaderBtn" title="Reset clicked word progress">↺ Reset</button>
+        </div>
+      </div>
+
+      <div class="reader-layout">
+        <div>${pagesHtml}</div>
+        ${selVocab ? `
+        <aside class="vocab-inspector">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
+            <span class="pos-pill pos-${selVocab.pos}">${escapeHtml(selVocab.posLabel)}</span>
+          </div>
+          <div style="font-size:21px;font-weight:800;line-height:1.25;margin-bottom:6px;">${escapeHtml(selVocab.word)}</div>
+          <div style="font-size:16px;font-weight:600;color:var(--primary);margin-bottom:10px;">${escapeHtml(selVocab.translation)}</div>
+          <div style="margin-bottom:12px;">
+            ${renderAudioPlayer("vocab_" + selVocab.id, selVocab.audioText || selVocab.word.replace(/\(.*?\)/g, ""), { full: true, compact: true })}
+          </div>
+          <div style="font-size:13.5px;color:var(--text-muted);margin-bottom:12px;line-height:1.55;">
+            <strong style="color:var(--text);">Note:</strong> ${escapeHtml(selVocab.note)}
+          </div>
+          <div style="font-family:var(--font-serif);font-size:13.5px;padding:10px 12px;border-radius:10px;background:var(--surface);border:1px solid var(--border);margin-bottom:14px;">
+            "${escapeHtml(selVocab.example)}"
+          </div>
+          <button class="btn btn-sm ${isReview ? "btn-primary" : ""}" style="width:100%;" id="inspMarkReview">
+            ${isReview ? "★ Marked for Review" : "☆ Mark for Review"}
+          </button>
+          <div style="margin-top:12px;font-size:12px;color:var(--text-muted);text-align:center;">
+            Words inspected: <strong>${state.reader.clickedVocab.length}</strong> / ${LESSON_DATA.vocab.length}
+          </div>
+        </aside>` : ""}
+      </div>
+      ${sectionFooterHtml(prevId, nextId)}
+    `;
+
+    view.querySelectorAll(".vocab-token").forEach(tok => {
+      tok.addEventListener("click", () => {
+        const selTxt = (window.getSelection && window.getSelection().toString().trim()) || "";
+        if (selTxt.length > 0 && selTxt !== tok.textContent.trim()) return;
+        closeSelPopover();
+        const vid = tok.dataset.vid;
+        state.reader.selectedVocabId = vid;
+        if (!state.reader.clickedVocab.includes(vid)) {
+          state.reader.clickedVocab.push(vid);
+          state.xp += 3;
+        }
+        saveState();
+        updateHeader();
+        renderMain();
+        const vObj = LESSON_DATA.vocab.find(v => v.id === vid);
+        if (vObj) playAudio("vocab_" + vid, vObj.audioText || vObj.word.replace(/\(.*?\)/g, ""));
+      });
+    });
+
+    view.querySelectorAll(".word-plain").forEach(wEl => {
+      wEl.addEventListener("click", (e) => {
+        const selTxt = (window.getSelection && window.getSelection().toString().trim()) || "";
+        if (selTxt.length > 0 && selTxt.includes(" ")) return;
+        e.stopPropagation();
+        const paraEl = wEl.closest(".para-text");
+        const ctx = extractEnclosingSentence(paraEl ? paraEl.textContent : wEl.textContent, wEl.textContent);
+        openSelPopover(wEl.textContent, ctx, wEl.getBoundingClientRect());
+      });
+    });
+
+    view.querySelectorAll(".para-text").forEach(pEl => {
+      const handleSelection = () => {
+        const sel = window.getSelection && window.getSelection();
+        if (!sel || sel.isCollapsed) return;
+        const text = sel.toString().replace(/\s+/g, " ").trim();
+        if (text.length < 2 || text.length > 120) return;
+        if (!pEl.contains(sel.anchorNode) || !pEl.contains(sel.focusNode)) return;
+        const range = sel.getRangeAt(0);
+        const rect = range.getBoundingClientRect();
+        if (!rect || (rect.width === 0 && rect.height === 0)) return;
+        const ctx = extractEnclosingSentence(pEl.textContent, text);
+        openSelPopover(text, ctx, rect);
+      };
+      pEl.addEventListener("mouseup", () => setTimeout(handleSelection, 10));
+      pEl.addEventListener("touchend", () => setTimeout(handleSelection, 60));
+    });
+
+    view.querySelectorAll("[data-toggle-tr]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const el = document.getElementById(btn.dataset.toggleTr);
+        if (el) el.classList.toggle("open");
+      });
+    });
+    document.getElementById("toggleAllTrBtn").addEventListener("click", () => {
+      state.reader.showAllTr = !state.reader.showAllTr;
+      saveState();
+      renderMain();
+    });
+    document.getElementById("resetReaderBtn").addEventListener("click", () => {
+      stopAllAudio();
+      state.reader.clickedVocab = [];
+      state.reader.showAllTr = false;
+      saveState();
+      updateHeader();
+      renderMain();
+    });
+    if (selVocab) {
+      document.getElementById("inspMarkReview").addEventListener("click", () => {
+        const i = state.flashcards.review.indexOf(selVocab.id);
+        if (i >= 0) {
+          state.flashcards.review.splice(i, 1);
+          syncVocabStatus(selVocab, "learning");
+        } else {
+          state.flashcards.review.push(selVocab.id);
+          state.flashcards.known = state.flashcards.known.filter(x => x !== selVocab.id);
+          syncVocabStatus(selVocab, "review");
+        }
+        saveState();
+        renderMain();
+      });
+    }
+  }
+
+  /* ===================== 2. FLASHCARDS ===================== */
+  function getFilteredDeck() {
+    const f = state.flashcards.filter;
+    if (f === "known") return LESSON_DATA.vocab.filter(v => isWordKnown(v));
+    const active = LESSON_DATA.vocab.filter(v => !isWordKnown(v));
+    if (f === "nouns") return active.filter(v => v.pos.startsWith("noun"));
+    if (f === "verbs") return active.filter(v => v.pos.startsWith("verb") || v.pos === "phrase");
+    if (f === "review") return LESSON_DATA.vocab.filter(v => state.flashcards.review.includes(v.id));
+    return active;
+  }
+
+  function renderFlashcards(view, prevId, nextId) {
+    const deck = getFilteredDeck();
+    if (state.flashcards.idx >= deck.length) state.flashcards.idx = 0;
+    const card = deck[state.flashcards.idx];
+    const activeCount = LESSON_DATA.vocab.filter(v => !isWordKnown(v)).length;
+    const knownCount = LESSON_DATA.vocab.filter(v => isWordKnown(v)).length;
+
+    const filters = [
+      { id: "all", label: `To Learn (${activeCount})` },
+      { id: "nouns", label: "Nouns" },
+      { id: "verbs", label: "Verbs & Phrases" },
+      { id: "review", label: `Review (${state.flashcards.review.length})` },
+      { id: "known", label: `Known (${knownCount})` }
+    ];
+
+    const tipHtml = LESSON_DATA.meta.flashcardTip
+      ? escapeHtml(LESSON_DATA.meta.flashcardTip)
+      : "Click a card to flip it and mark words you know or want to review.";
+
+    view.innerHTML = `
+      <div class="section-header">
+        <div>
+          <h1>🃏 Flashcards</h1>
+          <p>${tipHtml}</p>
+        </div>
+        <div class="header-controls">
+          <span class="badge badge-success">Mastered: ${state.flashcards.known.length}/${LESSON_DATA.vocab.length}</span>
+          <button class="btn btn-sm" id="resetFlashcardsBtn" title="Reset flashcard progress for this lesson">↺ Reset</button>
+        </div>
+      </div>
+
+      <div class="filter-row">
+        ${filters.map(f => `<button class="pill-tab ${state.flashcards.filter === f.id ? "active" : ""}" data-flt="${f.id}">${f.label}</button>`).join("")}
+      </div>
+
+      ${!card ? `
+        <div class="feedback info">No cards in this filter. Switch filters or reset flashcards to practice again.</div>
+      ` : `
+        <div class="flashcard-stage">
+          <div style="text-align:center;font-size:13px;color:var(--text-muted);margin-bottom:10px;">
+            Card <strong>${state.flashcards.idx + 1}</strong> of ${deck.length}
+            ${card.bankStatus === "new" ? ' · <span class="badge badge-primary">✨ New</span>' : ""}
+            ${card.bankStatus === "review" ? ' · <span class="badge badge-warn">↻ Review</span>' : ""}
+            ${isWordKnown(card) ? ' · <span style="color:var(--success);font-weight:700;">✓ Known</span>' : ""}
+          </div>
+          <div class="flashcard ${state.flashcards.flipped ? "flipped" : ""}" id="fcCard">
+            <div class="card-face card-front">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+                <span class="pos-pill pos-${card.pos}">${escapeHtml(card.posLabel)}</span>
+                ${renderAudioPlayer("vocab_" + card.id, card.audioText || card.word.replace(/\(.*?\)/g, ""), { compact: true, stopProp: true })}
+              </div>
+              <div class="card-word">${escapeHtml(card.word)}</div>
+              <div style="text-align:center;font-size:13px;color:var(--text-muted);">Click card to reveal translation & example</div>
+            </div>
+            <div class="card-face card-back">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <span class="pos-pill pos-${card.pos}">${escapeHtml(card.posLabel)}</span>
+                <span style="font-size:12px;color:var(--text-muted);">${escapeHtml(card.word)}</span>
+              </div>
+              <div>
+                <div class="card-trans">${escapeHtml(card.translation)}</div>
+                <div style="font-size:13.5px;color:var(--text-muted);text-align:center;margin-bottom:10px;">${escapeHtml(card.note)}</div>
+              </div>
+              <div class="card-example">"${escapeHtml(card.example)}"</div>
+            </div>
+          </div>
+
+          <div class="flashcard-actions">
+            <button class="btn" id="fcPrev">← Previous</button>
+            <button class="btn" id="fcRepeat" style="border-color:var(--warn);color:var(--warn);">↻ Review Later</button>
+            <button class="btn btn-success" id="fcKnow">✓ I Know This</button>
+            <button class="btn" id="fcNext">Next →</button>
+          </div>
+        </div>
+      `}
+      ${sectionFooterHtml(prevId, nextId)}
+    `;
+
+    view.querySelectorAll("[data-flt]").forEach(b => {
+      b.addEventListener("click", () => {
+        state.flashcards.filter = b.dataset.flt;
+        state.flashcards.idx = 0;
+        state.flashcards.flipped = false;
+        saveState();
+        renderMain();
+      });
+    });
+    document.getElementById("resetFlashcardsBtn").addEventListener("click", () => {
+      stopAllAudio();
+      LESSON_DATA.vocab.forEach(v => {
+        if (state.flashcards.known.includes(v.id) || state.flashcards.review.includes(v.id)) {
+          syncVocabStatus(v, "learning");
+        }
+      });
+      state.flashcards = { known: [], review: [], filter: "all", idx: 0, flipped: false };
+      saveState();
+      updateHeader();
+      renderMain();
+    });
+
+    if (card) {
+      document.getElementById("fcCard").addEventListener("click", () => {
+        state.flashcards.flipped = !state.flashcards.flipped;
+        renderMain();
+      });
+      document.getElementById("fcPrev").addEventListener("click", () => {
+        state.flashcards.idx = (state.flashcards.idx - 1 + deck.length) % deck.length;
+        state.flashcards.flipped = false;
+        renderMain();
+      });
+      document.getElementById("fcNext").addEventListener("click", () => {
+        state.flashcards.idx = (state.flashcards.idx + 1) % deck.length;
+        state.flashcards.flipped = false;
+        renderMain();
+      });
+      document.getElementById("fcRepeat").addEventListener("click", () => {
+        if (!state.flashcards.review.includes(card.id)) state.flashcards.review.push(card.id);
+        state.flashcards.known = state.flashcards.known.filter(x => x !== card.id);
+        syncVocabStatus(card, "review");
+        state.flashcards.idx = (state.flashcards.idx + 1) % Math.max(1, getFilteredDeck().length);
+        state.flashcards.flipped = false;
+        saveState();
+        updateHeader();
+        renderMain();
+      });
+      document.getElementById("fcKnow").addEventListener("click", () => {
+        if (!state.flashcards.known.includes(card.id)) {
+          state.flashcards.known.push(card.id);
+          state.xp += 5;
+        }
+        state.flashcards.review = state.flashcards.review.filter(x => x !== card.id);
+        syncVocabStatus(card, "known");
+        const nextDeck = getFilteredDeck();
+        state.flashcards.idx = nextDeck.length ? (state.flashcards.idx % nextDeck.length) : 0;
+        state.flashcards.flipped = false;
+        saveState();
+        updateHeader();
+        renderMain();
+      });
+    }
+  }
+
+  /* ===================== 3. MATCHING ===================== */
+  function initMatchingRound(rIdx) {
+    state.matching.round = rIdx;
+    ui.matchLeft = null;
+    ui.matchRight = null;
+    ui.matchMatched = new Set();
+    const pairs = LESSON_DATA.matchingRounds[rIdx].pairs;
+    ui.matchOrderRight = shuffle(pairs.map((p, i) => ({ idx: i, native: p.native })));
+  }
+
+  function renderMatching(view, prevId, nextId) {
+    const rIdx = state.matching.round;
+    const round = LESSON_DATA.matchingRounds[rIdx];
+    if (ui.matchOrderRight.length !== round.pairs.length) initMatchingRound(rIdx);
+    const allMatched = ui.matchMatched.size === round.pairs.length;
+
+    view.innerHTML = `
+      <div class="section-header">
+        <div>
+          <h1>🔗 Word Matching</h1>
+          <p>Pair each expression on the left with its meaning on the right.</p>
+        </div>
+        <div class="header-controls">
+          ${LESSON_DATA.matchingRounds.map((r, i) => `
+            <button class="pill-tab ${i === rIdx ? "active" : ""}" data-mround="${i}">
+              ${state.matching.matchedRounds.includes(i) ? "✓ " : ""}Round ${i + 1}
+            </button>`).join("")}
+          <button class="btn btn-sm" id="resetMatchingBtn" title="Reset matching rounds">↺ Reset</button>
+        </div>
+      </div>
+
+      <div style="font-weight:700;margin-bottom:6px;">${escapeHtml(round.title)}</div>
+
+      <div class="match-grid">
+        <div class="match-col">
+          ${round.pairs.map((p, i) => `
+            <button class="match-item ${ui.matchMatched.has(i) ? "matched" : ""} ${ui.matchLeft === i ? "selected" : ""}"
+                    data-mleft="${i}" ${ui.matchMatched.has(i) ? "disabled" : ""}>
+              <span>${escapeHtml(p.target)}</span>
+              <span style="font-size:12px;opacity:0.7;">${ui.matchMatched.has(i) ? "✓" : TARGET_CODE}</span>
+            </button>`).join("")}
+        </div>
+        <div class="match-col">
+          ${ui.matchOrderRight.map(item => `
+            <button class="match-item ${ui.matchMatched.has(item.idx) ? "matched" : ""} ${ui.matchRight === item.idx ? "selected" : ""}"
+                    data-mright="${item.idx}" ${ui.matchMatched.has(item.idx) ? "disabled" : ""}>
+              <span>${escapeHtml(item.native)}</span>
+              <span style="font-size:12px;opacity:0.7;">${ui.matchMatched.has(item.idx) ? "✓" : NATIVE_CODE}</span>
+            </button>`).join("")}
+        </div>
+      </div>
+
+      ${ui.lastPlayed && ui.lastPlayed.clipId && ui.lastPlayed.clipId.startsWith("match_") ? `
+        <div class="audio-dock">
+          <span class="audio-dock-label">🔊 ${escapeHtml(ui.lastPlayed.text)}</span>
+          ${renderAudioPlayer(ui.lastPlayed.clipId, ui.lastPlayed.text, { compact: true })}
+        </div>` : ""}
+
+      ${allMatched ? `
+        <div class="feedback ok">
+          <span>🎉</span>
+          <div>
+            <strong>Round complete!</strong> All pairs matched.
+            ${rIdx < LESSON_DATA.matchingRounds.length - 1 ? `<div style="margin-top:8px;"><button class="btn btn-sm btn-primary" id="nextMatchRound">Continue to Round ${rIdx + 2} →</button></div>` : ""}
+          </div>
+        </div>` : ""}
+      ${sectionFooterHtml(prevId, nextId)}
+    `;
+
+    view.querySelectorAll("[data-mround]").forEach(b => {
+      b.addEventListener("click", () => {
+        initMatchingRound(Number(b.dataset.mround));
+        saveState();
+        renderMain();
+      });
+    });
+    document.getElementById("resetMatchingBtn").addEventListener("click", () => {
+      stopAllAudio();
+      state.matching.matchedRounds = [];
+      ui.lastPlayed = null;
+      initMatchingRound(0);
+      saveState();
+      updateHeader();
+      renderMain();
+    });
+
+    function checkPair() {
+      if (ui.matchLeft === null || ui.matchRight === null) return;
+      const l = ui.matchLeft;
+      const r = ui.matchRight;
+      if (l === r) {
+        ui.matchMatched.add(l);
+        const pair = round.pairs[l];
+        ui.matchLeft = null;
+        ui.matchRight = null;
+        recordResult(true, 8);
+        if (ui.matchMatched.size === round.pairs.length && !state.matching.matchedRounds.includes(rIdx)) {
+          state.matching.matchedRounds.push(rIdx);
+          saveState();
+        }
+        updateHeader();
+        ui.lastPlayed = { clipId: `match_${rIdx}_${l}`, text: pair.audioText || pair.target.replace(/\.\.\./g, "") };
+        renderMain();
+        playAudio(`match_${rIdx}_${l}`, pair.audioText || pair.target.replace(/\.\.\./g, ""));
+      } else {
+        recordResult(false, 0);
+        const lBtn = view.querySelector(`[data-mleft="${l}"]`);
+        const rBtn = view.querySelector(`[data-mright="${r}"]`);
+        if (lBtn) lBtn.classList.add("wrong");
+        if (rBtn) rBtn.classList.add("wrong");
+        setTimeout(() => {
+          ui.matchLeft = null;
+          ui.matchRight = null;
+          renderMain();
+        }, 420);
+      }
+    }
+
+    view.querySelectorAll("[data-mleft]").forEach(b => {
+      b.addEventListener("click", () => {
+        ui.matchLeft = Number(b.dataset.mleft);
+        if (ui.matchRight !== null) checkPair();
+        else renderMain();
+      });
+    });
+    view.querySelectorAll("[data-mright]").forEach(b => {
+      b.addEventListener("click", () => {
+        ui.matchRight = Number(b.dataset.mright);
+        if (ui.matchLeft !== null) checkPair();
+        else renderMain();
+      });
+    });
+    const nextBtn = document.getElementById("nextMatchRound");
+    if (nextBtn) nextBtn.addEventListener("click", () => {
+      initMatchingRound(rIdx + 1);
+      saveState();
+      renderMain();
+    });
+  }
+
+  /* ===================== 4. GAP FILL (BANK + TYPING) ===================== */
+  function allGapKeys() {
+    const keys = [];
+    LESSON_DATA.gapFill.forEach(g => {
+      g.answers.forEach((ans, ai) => keys.push({ key: `${g.id}_${ai}`, ans, g }));
+    });
+    return keys;
+  }
+
+  function renderGapFill(view, prevId, nextId) {
+    const mode = state.gapfill.mode;
+    const keys = allGapKeys();
+    if (!ui.gapActive) {
+      const firstEmpty = keys.find(k => !ui.gapValues[k.key]);
+      ui.gapActive = firstEmpty ? firstEmpty.key : (keys[0] && keys[0].key);
+    }
+    if (!ui.gapBank) {
+      ui.gapBank = shuffle(keys.map((k, idx) => ({ bankId: idx, word: k.ans })));
+    }
+    const usedBankIds = new Set(Object.values(ui.gapValues).filter(v => v && v.bankId !== undefined).map(v => v.bankId));
+
+    view.innerHTML = `
+      <div class="section-header">
+        <div>
+          <h1>✍️ Fill in the Gaps</h1>
+          <p>Switch between Word Bank mode and Keyboard Typing mode.</p>
+        </div>
+        <div class="header-controls">
+          <button class="pill-tab ${mode === "bank" ? "active" : ""}" id="modeBank">Word Bank</button>
+          <button class="pill-tab ${mode === "type" ? "active" : ""}" id="modeType">Typing</button>
+          <button class="btn btn-sm" id="resetGapBtn" title="Reset all answers">↺ Reset</button>
+        </div>
+      </div>
+
+      ${mode === "bank" ? `
+        <div style="font-size:13px;color:var(--text-muted);margin-bottom:8px;">Click a word chip to fill the highlighted blank. Click a filled blank to return the word.</div>
+        <div class="word-bank">
+          ${ui.gapBank.map(b => `
+            <button class="chip ${usedBankIds.has(b.bankId) ? "used" : ""}" data-bank="${b.bankId}">${escapeHtml(b.word)}</button>
+          `).join("")}
+        </div>
+      ` : (SPECIAL_CHARS.length ? `
+        <div class="umlaut-bar">
+          <span style="font-size:13px;color:var(--text-muted);margin-right:4px;">Special characters:</span>
+          ${SPECIAL_CHARS.map(ch => `<button class="umlaut-btn" data-char="${escapeHtml(ch)}">${escapeHtml(ch)}</button>`).join("")}
+        </div>
+      ` : "")}
+
+      ${LESSON_DATA.gapFill.map((g, gi) => {
+        let sentenceHtml = "";
+        let itemAllRight = true;
+        g.parts.forEach((part, pi) => {
+          sentenceHtml += escapeHtml(part);
+          if (pi < g.answers.length) {
+            const key = `${g.id}_${pi}`;
+            const valObj = ui.gapValues[key];
+            const valStr = valObj ? valObj.word : "";
+            const isRight = valStr.trim().toLowerCase() === g.answers[pi].trim().toLowerCase();
+            if (!isRight) itemAllRight = false;
+            const statusCls = ui.gapChecked ? (isRight ? "ok" : "bad") : "";
+
+            if (mode === "bank") {
+              sentenceHtml += `<button class="gap-slot ${ui.gapActive === key ? "active-slot" : ""} ${statusCls}" data-slot="${key}">${valStr ? escapeHtml(valStr) : "______"}</button>`;
+            } else {
+              sentenceHtml += `<input class="gap-input ${statusCls}" data-input="${key}" value="${escapeHtml(valStr)}" placeholder="..." autocomplete="off" />`;
+            }
+          }
+        });
+
+        return `
+          <div class="gap-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
+              <span class="badge">Item ${gi + 1}</span>
+              <button class="btn btn-sm btn-ghost" data-ghint="${g.id}">💡 Hint</button>
+            </div>
+            <div class="gap-sentence">${sentenceHtml}</div>
+            <div id="ghint_${g.id}" style="display:none;margin-top:8px;font-size:13px;color:var(--text-muted);">💡 ${escapeHtml(g.hint)}</div>
+            ${ui.gapChecked ? `
+              <div class="feedback ${itemAllRight ? "ok" : "bad"}" style="margin-top:10px;padding:9px 12px;font-size:13.5px;">
+                <span>${itemAllRight ? "✓" : "✕"}</span>
+                <div>
+                  ${itemAllRight ? "<strong>Correct!</strong> " : `<strong>Answer:</strong> ${escapeHtml(g.answers.join(" ... "))}. `}
+                  ${escapeHtml(g.explanation)}
+                </div>
+              </div>` : ""}
+          </div>`;
+      }).join("")}
+
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;">
+        <button class="btn btn-primary" id="checkGapBtn">Check All Answers</button>
+        <button class="btn" id="clearGapBtn">Clear</button>
+      </div>
+      ${sectionFooterHtml(prevId, nextId)}
+    `;
+
+    document.getElementById("modeBank").addEventListener("click", () => {
+      state.gapfill.mode = "bank";
+      ui.gapChecked = false;
+      ui.gapValues = {};
+      saveState();
+      renderMain();
+    });
+    document.getElementById("modeType").addEventListener("click", () => {
+      state.gapfill.mode = "type";
+      ui.gapChecked = false;
+      saveState();
+      renderMain();
+    });
+
+    view.querySelectorAll("[data-ghint]").forEach(b => {
+      b.addEventListener("click", () => {
+        const el = document.getElementById("ghint_" + b.dataset.ghint);
+        if (el) el.style.display = el.style.display === "none" ? "block" : "none";
+      });
+    });
+
+    if (mode === "bank") {
+      view.querySelectorAll("[data-slot]").forEach(s => {
+        s.addEventListener("click", () => {
+          const k = s.dataset.slot;
+          if (ui.gapValues[k]) {
+            delete ui.gapValues[k];
+            ui.gapActive = k;
+            ui.gapChecked = false;
+          } else {
+            ui.gapActive = k;
+          }
+          renderMain();
+        });
+      });
+      view.querySelectorAll("[data-bank]").forEach(b => {
+        b.addEventListener("click", () => {
+          const bObj = ui.gapBank.find(x => x.bankId === Number(b.dataset.bank));
+          if (!bObj || !ui.gapActive) return;
+          ui.gapValues[ui.gapActive] = { word: bObj.word, bankId: bObj.bankId };
+          ui.gapChecked = false;
+          const nextEmpty = keys.find(k => !ui.gapValues[k.key]);
+          if (nextEmpty) ui.gapActive = nextEmpty.key;
+          renderMain();
+        });
+      });
+    } else {
+      let lastInput = null;
+      view.querySelectorAll("[data-input]").forEach(inp => {
+        inp.addEventListener("focus", () => { lastInput = inp; ui.gapActive = inp.dataset.input; });
+        inp.addEventListener("input", () => {
+          ui.gapValues[inp.dataset.input] = { word: inp.value };
+          ui.gapChecked = false;
+        });
+      });
+      view.querySelectorAll("[data-char]").forEach(cb => {
+        cb.addEventListener("click", () => {
+          const targetKey = ui.gapActive || (keys[0] && keys[0].key);
+          const targetInp = view.querySelector(`[data-input="${targetKey}"]`) || lastInput;
+          if (!targetInp) return;
+          const start = targetInp.selectionStart || targetInp.value.length;
+          const end = targetInp.selectionEnd || targetInp.value.length;
+          targetInp.value = targetInp.value.slice(0, start) + cb.dataset.char + targetInp.value.slice(end);
+          ui.gapValues[targetKey] = { word: targetInp.value };
+          targetInp.focus();
+          targetInp.setSelectionRange(start + 1, start + 1);
+        });
+      });
+    }
+
+    document.getElementById("checkGapBtn").addEventListener("click", () => {
+      ui.gapChecked = true;
+      LESSON_DATA.gapFill.forEach(g => {
+        const ok = g.answers.every((ans, ai) => {
+          const v = (ui.gapValues[`${g.id}_${ai}`]?.word || "").trim().toLowerCase();
+          return v === ans.trim().toLowerCase();
+        });
+        recordResult(ok, ok && !state.gapfill.solvedIds.includes(g.id) ? 12 : 0);
+        if (ok && !state.gapfill.solvedIds.includes(g.id)) {
+          state.gapfill.solvedIds.push(g.id);
+        }
+      });
+      saveState();
+      updateHeader();
+      renderMain();
+    });
+    const resetGap = () => {
+      state.gapfill.solvedIds = [];
+      ui.gapValues = {};
+      ui.gapChecked = false;
+      ui.gapBank = shuffle(keys.map((k, idx) => ({ bankId: idx, word: k.ans })));
+      ui.gapActive = keys[0] && keys[0].key;
+      saveState();
+      updateHeader();
+      renderMain();
+    };
+    document.getElementById("clearGapBtn").addEventListener("click", resetGap);
+    document.getElementById("resetGapBtn").addEventListener("click", resetGap);
+  }
+
+  /* ===================== 5. SENTENCE BUILDER ===================== */
+  function renderBuilder(view, prevId, nextId) {
+    if (!ui.builderPools) {
+      ui.builderPools = {};
+      LESSON_DATA.sentenceBuilder.forEach(sb => {
+        ui.builderPools[sb.id] = shuffle(sb.tokens.map((t, i) => ({ tid: i, text: t })));
+        ui.builderPlaced[sb.id] = [];
+      });
+    }
+
+    view.innerHTML = `
+      <div class="section-header">
+        <div>
+          <h1>🧩 Sentence Builder</h1>
+          <p>Arrange the scrambled chunks in the correct word order to match each prompt.</p>
+        </div>
+        <div class="header-controls">
+          <span class="badge badge-success">Solved: ${state.builder.solvedIds.length}/${LESSON_DATA.sentenceBuilder.length}</span>
+          <button class="btn btn-sm" id="resetBuilderBtn" title="Reset all sentences">↺ Reset</button>
+        </div>
+      </div>
+
+      ${LESSON_DATA.sentenceBuilder.map((sb, i) => {
+        const placed = ui.builderPlaced[sb.id] || [];
+        const usedIds = new Set(placed.map(x => x.tid));
+        const pool = ui.builderPools[sb.id] || [];
+        const status = ui.builderChecked[sb.id];
+        const isSolved = state.builder.solvedIds.includes(sb.id);
+
+        return `
+          <div class="builder-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:4px;">
+              <strong>${i + 1}. ${escapeHtml(sb.translation)}</strong>
+              ${isSolved ? '<span class="badge badge-success">✓ Solved</span>' : ""}
+            </div>
+            <div class="builder-zone ${status || ""}">
+              ${placed.length === 0 ? '<span style="color:var(--text-muted);font-size:13.5px;">Click word chips below to build the sentence...</span>' :
+                placed.map((tok, pi) => `<button class="chip" data-bremove="${sb.id}:${pi}">${escapeHtml(tok.text)}</button>`).join("")}
+            </div>
+            <div class="builder-pool">
+              ${pool.map(tok => `<button class="chip ${usedIds.has(tok.tid) ? "used" : ""}" data-badd="${sb.id}:${tok.tid}">${escapeHtml(tok.text)}</button>`).join("")}
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+              <button class="btn btn-sm btn-primary" data-bcheck="${sb.id}" ${placed.length < sb.tokens.length ? "disabled" : ""}>Check</button>
+              <button class="btn btn-sm" data-bclear="${sb.id}">Clear</button>
+              ${status === "ok" || isSolved ? renderAudioPlayer("sb_" + sb.id, sb.tokens.join(" "), { compact: true }) : ""}
+            </div>
+            ${status === "ok" ? `<div class="feedback ok"><span>✓</span><div><strong>Correct!</strong> ${escapeHtml(sb.grammar)}</div></div>` : ""}
+            ${status === "bad" ? `<div class="feedback bad"><span>✕</span><div><strong>Not quite!</strong> Tip: ${escapeHtml(sb.grammar)}</div></div>` : ""}
+          </div>`;
+      }).join("")}
+      ${sectionFooterHtml(prevId, nextId)}
+    `;
+
+    document.getElementById("resetBuilderBtn").addEventListener("click", () => {
+      stopAllAudio();
+      state.builder.solvedIds = [];
+      ui.builderPools = null;
+      ui.builderPlaced = {};
+      ui.builderChecked = {};
+      saveState();
+      updateHeader();
+      renderMain();
+    });
+    view.querySelectorAll("[data-badd]").forEach(b => {
+      b.addEventListener("click", () => {
+        const [sid, tidStr] = b.dataset.badd.split(":");
+        const tok = ui.builderPools[sid].find(x => x.tid === Number(tidStr));
+        if (!tok) return;
+        ui.builderPlaced[sid].push(tok);
+        ui.builderChecked[sid] = null;
+        renderMain();
+      });
+    });
+    view.querySelectorAll("[data-bremove]").forEach(b => {
+      b.addEventListener("click", () => {
+        const [sid, pi] = b.dataset.bremove.split(":");
+        ui.builderPlaced[sid].splice(Number(pi), 1);
+        ui.builderChecked[sid] = null;
+        renderMain();
+      });
+    });
+    view.querySelectorAll("[data-bclear]").forEach(b => {
+      b.addEventListener("click", () => {
+        const sid = b.dataset.bclear;
+        ui.builderPlaced[sid] = [];
+        ui.builderChecked[sid] = null;
+        renderMain();
+      });
+    });
+    view.querySelectorAll("[data-bcheck]").forEach(b => {
+      b.addEventListener("click", () => {
+        const sid = b.dataset.bcheck;
+        const sb = LESSON_DATA.sentenceBuilder.find(x => x.id === sid);
+        const built = ui.builderPlaced[sid].map(x => x.text).join(" ");
+        const target = sb.tokens.join(" ");
+        const ok = built === target;
+        ui.builderChecked[sid] = ok ? "ok" : "bad";
+        recordResult(ok, ok && !state.builder.solvedIds.includes(sid) ? 15 : 0);
+        if (ok) {
+          if (!state.builder.solvedIds.includes(sid)) state.builder.solvedIds.push(sid);
+          saveState();
+          updateHeader();
+        }
+        renderMain();
+        if (ok) playAudio("sb_" + sid, target);
+      });
+    });
+  }
+
+  /* ===================== 6. SORTING ===================== */
+  function initSortingMode(mIdx) {
+    state.sorting.modeIdx = mIdx;
+    const mode = LESSON_DATA.sortingModes[mIdx];
+    ui.sortQueue = shuffle(mode.items.map((it, idx) => ({ ...it, _origIdx: idx })));
+    ui.sortIdx = 0;
+    ui.sortDone = [];
+    ui.sortAnswered = null;
+    ui.sortError = null;
+  }
+
+  function renderSorting(view, prevId, nextId) {
+    const mIdx = state.sorting.modeIdx;
+    const mode = LESSON_DATA.sortingModes[mIdx];
+    if (ui.sortQueue.length !== mode.items.length) initSortingMode(mIdx);
+    const current = ui.sortQueue[ui.sortIdx];
+    const answered = ui.sortAnswered;
+    const isLastWord = ui.sortIdx >= ui.sortQueue.length - 1;
+
+    view.innerHTML = `
+      <div class="section-header">
+        <div>
+          <h1>🗂️ Grammar Sorting</h1>
+          <p>${escapeHtml(mode.desc)}</p>
+        </div>
+        <div class="header-controls">
+          ${LESSON_DATA.sortingModes.map((m, i) => `
+            <button class="pill-tab ${i === mIdx ? "active" : ""}" data-smode="${i}">
+              ${state.sorting.solvedModes.includes(i) ? "✓ " : ""}${escapeHtml(m.title)}
+            </button>`).join("")}
+          <button class="btn btn-sm" id="resetSortBtn" title="Restart this sorting mode">↺ Reset</button>
+        </div>
+      </div>
+
+      <div class="sort-stage">
+        ${current ? `
+          <div style="font-size:13px;color:var(--text-muted);margin-bottom:10px;">
+            Word <strong>${ui.sortIdx + 1}</strong> of ${ui.sortQueue.length}
+          </div>
+          <div class="sort-prompt-card" style="${answered ? "border-color:var(--success);background:var(--success-soft);" : ""}">
+            <div class="sort-word">${answered ? `<span style="color:var(--success);">${escapeHtml(current.answer)}</span> ` : ""}${escapeHtml(current.word)}</div>
+            <div class="sort-hint">${escapeHtml(current.translation)}</div>
+          </div>
+          <div class="bucket-row">
+            ${mode.buckets.map(b => {
+              const isChosenRight = answered && b.key === current.answer;
+              const isChosenWrong = ui.sortError && ui.sortError.chosen === b.key;
+              const extraStyle = isChosenRight
+                ? "box-shadow:0 0 0 3px rgba(5,150,105,0.28);border-color:var(--success);"
+                : isChosenWrong
+                  ? "border-color:var(--error);background:var(--error-soft);"
+                  : "";
+              return `
+                <button class="bucket-btn ${b.cls || ""}" style="${extraStyle}" data-bucket="${escapeHtml(b.key)}" ${answered ? "disabled" : ""}>
+                  <span>${isChosenRight ? "✓ " : ""}${escapeHtml(b.label)}</span>
+                  <small>${escapeHtml(b.sub || "")}</small>
+                </button>`;
+            }).join("")}
+          </div>
+
+          ${answered ? `
+            <div class="feedback ok" style="max-width:600px;margin:18px auto 0;text-align:left;flex-direction:column;">
+              <div style="display:flex;gap:10px;align-items:flex-start;">
+                <span>✓</span>
+                <div>${escapeHtml(answered.text)}</div>
+              </div>
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;width:100%;margin-top:8px;">
+                ${renderAudioPlayer(answered.clipId, answered.audioText, { compact: true })}
+                <button class="btn btn-primary" id="sortNextWordBtn">${isLastWord ? "Finish Mode ✓" : "Next Word →"}</button>
+              </div>
+            </div>` : ""}
+
+          ${ui.sortError ? `
+            <div class="feedback bad" style="max-width:600px;margin:18px auto 0;text-align:left;">
+              <span>✕</span>
+              <div>${escapeHtml(ui.sortError.text)} Try again!</div>
+            </div>` : ""}
+        ` : `
+          <div class="feedback ok" style="max-width:560px;margin:0 auto;">
+            <span>🎉</span>
+            <div>
+              <strong>Completed "${escapeHtml(mode.title)}"!</strong>
+              <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">
+                <button class="btn btn-sm" id="sortReplay">Play Again</button>
+                ${mIdx < LESSON_DATA.sortingModes.length - 1 ? `<button class="btn btn-sm btn-primary" id="sortNextMode">Next Mode →</button>` : ""}
+              </div>
+            </div>
+          </div>
+        `}
+
+        ${ui.sortDone.length ? `
+          <div class="sort-log">
+            ${ui.sortDone.map(d => `<span class="badge badge-success">${escapeHtml(d.answer)} · ${escapeHtml(d.word.split(" ")[0])}</span>`).join("")}
+          </div>` : ""}
+      </div>
+      ${sectionFooterHtml(prevId, nextId)}
+    `;
+
+    view.querySelectorAll("[data-smode]").forEach(b => {
+      b.addEventListener("click", () => {
+        stopAllAudio();
+        initSortingMode(Number(b.dataset.smode));
+        saveState();
+        renderMain();
+      });
+    });
+
+    document.getElementById("resetSortBtn").addEventListener("click", () => {
+      stopAllAudio();
+      state.sorting.solvedModes = state.sorting.solvedModes.filter(i => i !== mIdx);
+      initSortingMode(mIdx);
+      saveState();
+      updateHeader();
+      renderMain();
+    });
+
+    view.querySelectorAll("[data-bucket]").forEach(b => {
+      b.addEventListener("click", () => {
+        if (!current || ui.sortAnswered) return;
+        const chosen = b.dataset.bucket;
+        const ok = chosen === current.answer;
+        recordResult(ok, ok ? 8 : 0);
+        const clipId = `sort_${mode.id}_${current._origIdx}`;
+        const audioText = current.audioText || current.word.split(" ")[0];
+        if (ok) {
+          ui.sortError = null;
+          ui.sortAnswered = {
+            ok: true,
+            chosen,
+            clipId,
+            audioText,
+            text: `Correct! ${current.answer} — ${current.word}. ${current.tip}`
+          };
+          ui.sortDone.push({ word: current.word, answer: current.answer });
+          renderMain();
+          playAudio(clipId, audioText);
+        } else {
+          ui.sortError = {
+            chosen,
+            text: `Not "${chosen}" (${current.word}). Tip: ${current.tip}`
+          };
+          renderMain();
+        }
+      });
+    });
+
+    const nextWordBtn = document.getElementById("sortNextWordBtn");
+    if (nextWordBtn) nextWordBtn.addEventListener("click", () => {
+      stopAllAudio();
+      ui.sortAnswered = null;
+      ui.sortError = null;
+      ui.sortIdx += 1;
+      if (ui.sortIdx >= ui.sortQueue.length && !state.sorting.solvedModes.includes(mIdx)) {
+        state.sorting.solvedModes.push(mIdx);
+        saveState();
+        updateHeader();
+      }
+      renderMain();
+    });
+
+    const rep = document.getElementById("sortReplay");
+    if (rep) rep.addEventListener("click", () => {
+      stopAllAudio();
+      state.sorting.solvedModes = state.sorting.solvedModes.filter(i => i !== mIdx);
+      initSortingMode(mIdx);
+      saveState();
+      updateHeader();
+      renderMain();
+    });
+    const nxt = document.getElementById("sortNextMode");
+    if (nxt) nxt.addEventListener("click", () => { stopAllAudio(); initSortingMode(mIdx + 1); saveState(); renderMain(); });
+  }
+
+  /* ===================== 7. READING CHECK ===================== */
+  function renderReadingCheck(view, prevId, nextId) {
+    const tfLabels = LESSON_DATA.readingCheck.tfLabels || [
+      { key: "true", label: "✓ True" },
+      { key: "false", label: "✕ False" },
+      { key: "not_given", label: "? Not Mentioned" }
+    ];
+
+    view.innerHTML = `
+      <div class="section-header">
+        <div>
+          <h1>🧐 Reading Comprehension</h1>
+          <p>Decide whether each statement is true, false, or not mentioned, then answer the comprehension questions.</p>
+        </div>
+        <div class="header-controls">
+          <button class="btn btn-sm" id="resetReadingBtn" title="Reset reading quiz">↺ Reset</button>
+        </div>
+      </div>
+
+      <h3 style="margin:0 0 12px;font-size:16px;">Part 1 · ${tfLabels.map(l => escapeHtml(l.label.replace(/^[✓✕?]\s*/, ""))).join(" / ")}</h3>
+      ${LESSON_DATA.readingCheck.tfng.map((item, i) => {
+        const picked = state.reading.answered[item.id];
+        return `
+          <div class="quiz-item">
+            <div class="quiz-q">${i + 1}. ${escapeHtml(item.statement)}</div>
+            <div class="tf-group">
+              ${tfLabels.map(opt => {
+                let cls = "";
+                if (picked) {
+                  if (opt.key === item.answer) cls = "ok";
+                  else if (opt.key === picked) cls = "bad";
+                }
+                return `<button class="opt-btn ${cls}" data-tf="${item.id}:${opt.key}" ${picked ? "disabled" : ""}>${escapeHtml(opt.label)}</button>`;
+              }).join("")}
+            </div>
+            ${picked ? `
+              <div class="quote-proof">
+                <strong>${picked === item.answer ? "✓ Correct!" : "✕ Incorrect."}</strong> ${escapeHtml(item.explain)}<br>
+                <em>Quote: ${escapeHtml(item.quote)}</em>
+              </div>` : ""}
+          </div>`;
+      }).join("")}
+
+      <h3 style="margin:24px 0 12px;font-size:16px;">Part 2 · Multiple Choice</h3>
+      ${LESSON_DATA.readingCheck.mcq.map((item, i) => {
+        const picked = state.reading.answered[item.id];
+        return `
+          <div class="quiz-item">
+            <div class="quiz-q">${i + 1}. ${escapeHtml(item.question)}</div>
+            <div class="mc-stack">
+              ${item.options.map((opt, oi) => {
+                let cls = "";
+                if (picked !== undefined) {
+                  if (oi === item.correct) cls = "ok";
+                  else if (oi === picked) cls = "bad";
+                }
+                return `<button class="opt-btn ${cls}" data-mc="${item.id}:${oi}" ${picked !== undefined ? "disabled" : ""}>${escapeHtml(opt)}</button>`;
+              }).join("")}
+            </div>
+            ${picked !== undefined ? `
+              <div class="quote-proof">
+                <strong>${picked === item.correct ? "✓ Correct!" : "✕ Incorrect."}</strong> ${escapeHtml(item.explain)}
+              </div>` : ""}
+          </div>`;
+      }).join("")}
+      ${sectionFooterHtml(prevId, nextId)}
+    `;
+
+    document.getElementById("resetReadingBtn").addEventListener("click", () => {
+      state.reading.answered = {};
+      saveState();
+      updateHeader();
+      renderMain();
+    });
+    view.querySelectorAll("[data-tf]").forEach(b => {
+      b.addEventListener("click", () => {
+        const [id, key] = b.dataset.tf.split(":");
+        const item = LESSON_DATA.readingCheck.tfng.find(x => x.id === id);
+        state.reading.answered[id] = key;
+        recordResult(key === item.answer, 10);
+        renderMain();
+      });
+    });
+    view.querySelectorAll("[data-mc]").forEach(b => {
+      b.addEventListener("click", () => {
+        const [id, oiStr] = b.dataset.mc.split(":");
+        const oi = Number(oiStr);
+        const item = LESSON_DATA.readingCheck.mcq.find(x => x.id === id);
+        state.reading.answered[id] = oi;
+        recordResult(oi === item.correct, 10);
+        renderMain();
+      });
+    });
+  }
+
+  /* ===================== 8. LISTENING LAB ===================== */
+  function renderListening(view, prevId, nextId) {
+    view.innerHTML = `
+      <div class="section-header">
+        <div>
+          <h1>🎧 Listening Lab</h1>
+          <p>Play each clip at any speed, scrub to replay tricky parts, choose the meaning, or type the dictation.</p>
+        </div>
+        <div class="header-controls">
+          <span class="badge badge-success">Completed: ${state.listening.solvedIds.length}/${LESSON_DATA.listening.length}</span>
+          <button class="btn btn-sm" id="resetListeningBtn" title="Reset listening answers">↺ Reset</button>
+        </div>
+      </div>
+
+      ${!HAS_PREGENERATED_AUDIO ? `
+        <div class="feedback warn" style="margin-bottom:16px;">
+          <span>ℹ️</span>
+          <div>This lesson was built without pre-generated audio files (using browser TTS fallback). Run <code>build_lesson.py --engine qwen</code> or <code>--engine piper</code> to attach local neural audio.</div>
+        </div>` : ""}
+
+      ${SPECIAL_CHARS.length ? `
+        <div class="umlaut-bar">
+          <span style="font-size:13px;color:var(--text-muted);margin-right:4px;">Special characters for dictation:</span>
+          ${SPECIAL_CHARS.map(ch => `<button class="umlaut-btn" data-lchar="${escapeHtml(ch)}">${escapeHtml(ch)}</button>`).join("")}
+        </div>` : ""}
+
+      ${LESSON_DATA.listening.map((item, i) => {
+        const solved = state.listening.solvedIds.includes(item.id);
+        const fb = ui.listeningFeedback[item.id];
+        if (item.type === "choice") {
+          const picked = ui.listeningAnswers[item.id];
+          return `
+            <div class="audio-card">
+              <div class="audio-controls">
+                <span class="badge">Audio ${i + 1}</span>
+                ${renderAudioPlayer("listen_" + item.id, item.audio)}
+                <button class="btn btn-sm btn-ghost" data-reveal="${item.id}">👁 Transcript</button>
+              </div>
+              <div id="rev_${item.id}" style="display:none;margin-bottom:10px;font-family:var(--font-serif);color:var(--text-muted);">"${escapeHtml(item.audio)}"</div>
+              <div style="font-weight:600;margin-bottom:10px;">${escapeHtml(item.question)}</div>
+              <div class="mc-stack">
+                ${item.options.map((opt, oi) => {
+                  let cls = "";
+                  if (picked !== undefined || solved) {
+                    if (oi === item.correct) cls = "ok";
+                    else if (oi === picked) cls = "bad";
+                  }
+                  return `<button class="opt-btn ${cls}" data-lopt="${item.id}:${oi}">${escapeHtml(opt)}</button>`;
+                }).join("")}
+              </div>
+              ${fb ? `<div class="feedback ${fb.ok ? "ok" : "bad"}"><span>${fb.ok ? "✓" : "✕"}</span><div>${escapeHtml(item.explain)}</div></div>` : ""}
+            </div>`;
+        } else {
+          const val = ui.listeningAnswers[item.id] || "";
+          return `
+            <div class="audio-card">
+              <div class="audio-controls">
+                <span class="badge badge-primary">Dictation ${i + 1}</span>
+                ${renderAudioPlayer("listen_" + item.id, item.audio)}
+                <button class="btn btn-sm btn-ghost" data-reveal="${item.id}">💡 Hint</button>
+              </div>
+              <div id="rev_${item.id}" style="display:none;margin-bottom:10px;font-size:13.5px;color:var(--text-muted);">💡 ${escapeHtml(item.hint)}</div>
+              <div style="font-weight:600;margin-bottom:6px;">${escapeHtml(item.prompt)}</div>
+              ${item.template && item.template !== "___" ? `<div style="font-family:var(--font-serif);margin-bottom:8px;">${escapeHtml(item.template)}</div>` : ""}
+              <input class="dictation-input" data-dinput="${item.id}" value="${escapeHtml(val)}" placeholder="Type what you heard..." />
+              <button class="btn btn-sm btn-primary" data-dcheck="${item.id}">Check Dictation</button>
+              ${fb ? `<div class="feedback ${fb.ok ? "ok" : "bad"}"><span>${fb.ok ? "✓" : "✕"}</span><div>${escapeHtml(fb.text)}</div></div>` : ""}
+            </div>`;
+        }
+      }).join("")}
+      ${sectionFooterHtml(prevId, nextId)}
+    `;
+
+    document.getElementById("resetListeningBtn").addEventListener("click", () => {
+      stopAllAudio();
+      state.listening.solvedIds = [];
+      ui.listeningAnswers = {};
+      ui.listeningFeedback = {};
+      saveState();
+      updateHeader();
+      renderMain();
+    });
+    view.querySelectorAll("[data-reveal]").forEach(b => {
+      b.addEventListener("click", () => {
+        const el = document.getElementById("rev_" + b.dataset.reveal);
+        if (el) el.style.display = el.style.display === "none" ? "block" : "none";
+      });
+    });
+    view.querySelectorAll("[data-lopt]").forEach(b => {
+      b.addEventListener("click", () => {
+        const [id, oiStr] = b.dataset.lopt.split(":");
+        const oi = Number(oiStr);
+        const item = LESSON_DATA.listening.find(x => x.id === id);
+        ui.listeningAnswers[id] = oi;
+        const ok = oi === item.correct;
+        ui.listeningFeedback[id] = { ok };
+        recordResult(ok, ok && !state.listening.solvedIds.includes(id) ? 12 : 0);
+        if (ok && !state.listening.solvedIds.includes(id)) {
+          state.listening.solvedIds.push(id);
+          saveState();
+          updateHeader();
+        }
+        renderMain();
+      });
+    });
+
+    let activeDictInput = null;
+    view.querySelectorAll("[data-dinput]").forEach(inp => {
+      inp.addEventListener("focus", () => { activeDictInput = inp; });
+      inp.addEventListener("input", () => { ui.listeningAnswers[inp.dataset.dinput] = inp.value; });
+    });
+    view.querySelectorAll("[data-lchar]").forEach(cb => {
+      cb.addEventListener("click", () => {
+        const target = activeDictInput || view.querySelector("[data-dinput]");
+        if (!target) return;
+        const pos = target.selectionStart || target.value.length;
+        target.value = target.value.slice(0, pos) + cb.dataset.lchar + target.value.slice(pos);
+        ui.listeningAnswers[target.dataset.dinput] = target.value;
+        target.focus();
+      });
+    });
+    view.querySelectorAll("[data-dcheck]").forEach(b => {
+      b.addEventListener("click", () => {
+        const id = b.dataset.dcheck;
+        const item = LESSON_DATA.listening.find(x => x.id === id);
+        const norm = s => s.toLowerCase().replace(/[.,!?;:„“"«»¿¡]/g, "").replace(/\s+/g, " ").trim();
+        const ok = norm(ui.listeningAnswers[id] || "") === norm(item.answer);
+        ui.listeningFeedback[id] = {
+          ok,
+          text: ok ? `Spot on! "${item.audio}"` : `Not quite. Expected: "${item.answer}" (full sentence: "${item.audio}").`
+        };
+        recordResult(ok, ok && !state.listening.solvedIds.includes(id) ? 15 : 0);
+        if (ok && !state.listening.solvedIds.includes(id)) {
+          state.listening.solvedIds.push(id);
+          saveState();
+          updateHeader();
+        }
+        renderMain();
+      });
+    });
+  }
+
+  /* ===================== 9. DIALOGUE ROLE-PLAY ===================== */
+  function renderDialogue(view, prevId, nextId) {
+    const sIdx = state.dialogue.sceneIdx;
+    const scene = LESSON_DATA.dialogues[sIdx];
+    const awaiting = ui.dialogueAwaitingNext;
+
+    const visible = [];
+    let activeTurnIdx = null;
+    for (let i = 0; i < scene.turns.length; i++) {
+      const t = scene.turns[i];
+      if (!t.options) {
+        visible.push({ ...t, clipId: `dlg_${scene.id}_${i}` });
+      } else if (i < ui.dialogueStep) {
+        const rightIdx = t.options.findIndex(o => o.ok);
+        visible.push({ speaker: t.speaker, side: t.side, text: t.options[rightIdx].text, clipId: `dlg_${scene.id}_${i}_${rightIdx}` });
+      } else if (awaiting && awaiting.turnIdx === i) {
+        const chosenOpt = t.options[awaiting.optIdx];
+        visible.push({
+          speaker: t.speaker,
+          side: t.side,
+          text: chosenOpt.text,
+          clipId: `dlg_${scene.id}_${i}_${awaiting.optIdx}`
+        });
+        activeTurnIdx = i;
+        break;
+      } else {
+        activeTurnIdx = i;
+        break;
+      }
+    }
+    const sceneComplete = activeTurnIdx === null;
+    const hasMoreAfterAwaiting = awaiting
+      ? scene.turns.slice(awaiting.turnIdx + 1).length > 0
+      : false;
+
+    view.innerHTML = `
+      <div class="section-header">
+        <div>
+          <h1>💬 Dialogue Role-Play</h1>
+          <p>${escapeHtml(scene.subtitle)}</p>
+        </div>
+        <div class="header-controls">
+          ${LESSON_DATA.dialogues.map((d, i) => `
+            <button class="pill-tab ${i === sIdx ? "active" : ""}" data-dscene="${i}">
+              ${state.dialogue.solvedScenes.includes(i) ? "✓ " : ""}Scene ${i + 1}
+            </button>`).join("")}
+          <button class="btn btn-sm" id="resetDialogueBtn" title="Restart this scene">↺ Reset</button>
+        </div>
+      </div>
+
+      <div style="font-weight:700;margin-bottom:10px;">${escapeHtml(scene.title)}</div>
+
+      <div class="chat-box">
+        ${visible.map(m => `
+          <div class="bubble-row ${m.side}">
+            <div class="speaker-name">${escapeHtml(m.speaker)}</div>
+            <div class="bubble">
+              <span>${escapeHtml(m.text)}</span>
+              ${renderAudioPlayer(m.clipId, m.text, { compact: true })}
+            </div>
+          </div>`).join("")}
+
+        ${awaiting ? `
+          <div class="feedback ok" style="flex-direction:column;">
+            <div style="display:flex;gap:10px;align-items:flex-start;">
+              <span>✓</span>
+              <div>${escapeHtml(awaiting.note)}</div>
+            </div>
+            <div style="margin-top:8px;">
+              <button class="btn btn-sm btn-primary" id="dContinueBtn">${hasMoreAfterAwaiting ? "Continue Dialogue →" : "Finish Scene ✓"}</button>
+            </div>
+          </div>
+        ` : (!sceneComplete ? (() => {
+          const turn = scene.turns[activeTurnIdx];
+          return `
+            <div class="reply-picker">
+              <div style="font-size:13.5px;color:var(--text-muted);margin-bottom:10px;">
+                <strong>Your turn (${escapeHtml(turn.speaker)}):</strong> ${escapeHtml(turn.hint)}
+              </div>
+              <div class="mc-stack">
+                ${turn.options.map((opt, oi) => {
+                  const isWrong = ui.dialogueError && ui.dialogueError.optIdx === oi;
+                  return `<button class="opt-btn ${isWrong ? "bad" : ""}" data-dopt="${activeTurnIdx}:${oi}">${escapeHtml(opt.text)}</button>`;
+                }).join("")}
+              </div>
+              ${ui.dialogueError ? `
+                <div class="feedback bad">
+                  <span>✕</span>
+                  <div>${escapeHtml(ui.dialogueError.note)}</div>
+                </div>` : ""}
+            </div>`;
+        })() : `
+          <div class="feedback ok">
+            <span>🎉</span>
+            <div>
+              <strong>Scene complete!</strong>
+              <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;">
+                <button class="btn btn-sm" id="dReplay">Replay Scene</button>
+                ${sIdx < LESSON_DATA.dialogues.length - 1 ? `<button class="btn btn-sm btn-primary" id="dNextScene">Go to Scene ${sIdx + 2} →</button>` : ""}
+              </div>
+            </div>
+          </div>`)}
+      </div>
+      ${sectionFooterHtml(prevId, nextId)}
+    `;
+
+    view.querySelectorAll("[data-dscene]").forEach(b => {
+      b.addEventListener("click", () => {
+        stopAllAudio();
+        state.dialogue.sceneIdx = Number(b.dataset.dscene);
+        ui.dialogueStep = 0;
+        ui.dialogueAwaitingNext = null;
+        ui.dialogueError = null;
+        saveState();
+        renderMain();
+      });
+    });
+
+    const resetCurrentScene = () => {
+      stopAllAudio();
+      state.dialogue.solvedScenes = state.dialogue.solvedScenes.filter(i => i !== sIdx);
+      ui.dialogueStep = 0;
+      ui.dialogueAwaitingNext = null;
+      ui.dialogueError = null;
+      saveState();
+      updateHeader();
+      renderMain();
+    };
+    document.getElementById("resetDialogueBtn").addEventListener("click", resetCurrentScene);
+
+    view.querySelectorAll("[data-dopt]").forEach(b => {
+      b.addEventListener("click", () => {
+        const [tiStr, oiStr] = b.dataset.dopt.split(":");
+        const ti = Number(tiStr), oi = Number(oiStr);
+        const opt = scene.turns[ti].options[oi];
+        recordResult(opt.ok, opt.ok ? 12 : 0);
+        if (opt.ok) {
+          ui.dialogueError = null;
+          ui.dialogueAwaitingNext = { turnIdx: ti, optIdx: oi, note: opt.note };
+          renderMain();
+          playAudio(`dlg_${scene.id}_${ti}_${oi}`, opt.text);
+        } else {
+          ui.dialogueError = { optIdx: oi, note: opt.note };
+          renderMain();
+        }
+      });
+    });
+
+    const contBtn = document.getElementById("dContinueBtn");
+    if (contBtn) contBtn.addEventListener("click", () => {
+      stopAllAudio();
+      const finishedTurn = ui.dialogueAwaitingNext.turnIdx;
+      ui.dialogueStep = finishedTurn + 1;
+      ui.dialogueAwaitingNext = null;
+      ui.dialogueError = null;
+      const moreChoices = scene.turns.slice(ui.dialogueStep).some(t => t.options);
+      if (!moreChoices && !state.dialogue.solvedScenes.includes(sIdx)) {
+        state.dialogue.solvedScenes.push(sIdx);
+        saveState();
+        updateHeader();
+      }
+      renderMain();
+    });
+
+    const rep = document.getElementById("dReplay");
+    if (rep) rep.addEventListener("click", resetCurrentScene);
+    const nxt = document.getElementById("dNextScene");
+    if (nxt) nxt.addEventListener("click", () => {
+      stopAllAudio();
+      state.dialogue.sceneIdx = sIdx + 1;
+      ui.dialogueStep = 0;
+      ui.dialogueAwaitingNext = null;
+      ui.dialogueError = null;
+      saveState();
+      renderMain();
+    });
+  }
+
+  /* ===================== 10. SPOT THE MISTAKE ===================== */
+  function renderMistake(view, prevId, nextId) {
+    view.innerHTML = `
+      <div class="section-header">
+        <div>
+          <h1>🔎 Spot the Mistake</h1>
+          <p>Each sentence contains one realistic learner error. Click the wrong word and pick the fix.</p>
+        </div>
+        <div class="header-controls">
+          <span class="badge badge-success">Fixed: ${state.mistake.solvedIds.length}/${LESSON_DATA.spotMistake.length}</span>
+          <button class="btn btn-sm" id="resetMistakeBtn" title="Reset all sentences">↺ Reset</button>
+        </div>
+      </div>
+
+      ${LESSON_DATA.spotMistake.map((m, idx) => {
+        const solved = state.mistake.solvedIds.includes(m.id);
+        const flagged = ui.mistakeFlagged[m.id];
+        const fb = ui.mistakeFeedback[m.id];
+
+        return `
+          <div class="mistake-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px;">
+              <span style="font-size:13.5px;color:var(--text-muted);">${idx + 1}. Meaning: "${escapeHtml(m.translation)}"</span>
+              ${solved ? '<span class="badge badge-success">✓ Fixed</span>' : ""}
+            </div>
+
+            ${solved ? `
+              <div style="font-size:17px;font-weight:700;color:var(--success);margin:10px 0 8px;">
+                ✓ ${escapeHtml(m.corrected)}
+              </div>
+              <div style="margin-bottom:8px;">${renderAudioPlayer("sm_" + m.id, m.corrected, { compact: true })}</div>
+              <div style="font-size:13.5px;color:var(--text-muted);">${escapeHtml(m.explain)}</div>
+            ` : `
+              <div class="token-sentence">
+                ${m.words.map((w, wi) => `
+                  <button class="word-tok ${flagged === wi ? "flagged" : ""}" data-mtok="${m.id}:${wi}">${escapeHtml(w)}</button>
+                `).join("")}
+              </div>
+
+              ${flagged === m.errorIndex ? `
+                <div style="margin-top:10px;">
+                  <div style="font-size:13px;font-weight:600;margin-bottom:8px;">Good eye — the error is in "${escapeHtml(m.words[m.errorIndex])}". Choose the correction:</div>
+                  <div class="tf-group">
+                    ${m.options.map((opt, oi) => `<button class="opt-btn" data-mfix="${m.id}:${oi}">${escapeHtml(opt.label)}</button>`).join("")}
+                  </div>
+                </div>` : ""}
+
+              ${fb ? `<div class="feedback ${fb.ok ? "ok" : "bad"}"><span>${fb.ok ? "✓" : "✕"}</span><div>${escapeHtml(fb.text)}</div></div>` : ""}
+            `}
+          </div>`;
+      }).join("")}
+      ${sectionFooterHtml(prevId, nextId)}
+    `;
+
+    document.getElementById("resetMistakeBtn").addEventListener("click", () => {
+      stopAllAudio();
+      state.mistake.solvedIds = [];
+      ui.mistakeFlagged = {};
+      ui.mistakeFeedback = {};
+      saveState();
+      updateHeader();
+      renderMain();
+    });
+    view.querySelectorAll("[data-mtok]").forEach(b => {
+      b.addEventListener("click", () => {
+        const [id, wiStr] = b.dataset.mtok.split(":");
+        const wi = Number(wiStr);
+        const item = LESSON_DATA.spotMistake.find(x => x.id === id);
+        if (wi === item.errorIndex) {
+          ui.mistakeFlagged[id] = wi;
+          ui.mistakeFeedback[id] = null;
+        } else {
+          recordResult(false, 0);
+          ui.mistakeFeedback[id] = { ok: false, text: `"${item.words[wi]}" is correct here — look for the mistake elsewhere!` };
+        }
+        renderMain();
+      });
+    });
+    view.querySelectorAll("[data-mfix]").forEach(b => {
+      b.addEventListener("click", () => {
+        const [id, oiStr] = b.dataset.mfix.split(":");
+        const oi = Number(oiStr);
+        const item = LESSON_DATA.spotMistake.find(x => x.id === id);
+        const opt = item.options[oi];
+        recordResult(opt.ok, opt.ok ? 15 : 0);
+        if (opt.ok) {
+          if (!state.mistake.solvedIds.includes(id)) state.mistake.solvedIds.push(id);
+          saveState();
+          updateHeader();
+        } else {
+          ui.mistakeFeedback[id] = { ok: false, text: "Not that one — try another option." };
+        }
+        renderMain();
+        if (opt.ok) playAudio("sm_" + id, item.corrected);
+      });
+    });
+  }
+
+  /* ===================== SUMMARY & ANKI EXPORT ===================== */
+  function renderSummary(view, prevId, nextId) {
+    const pct = getOverallPercent();
+    const acc = state.attemptCount > 0 ? Math.round((state.correctCount / state.attemptCount) * 100) : 100;
+    const reviewWords = LESSON_DATA.vocab.filter(v => state.flashcards.review.includes(v.id));
+
+    view.innerHTML = `
+      <div class="section-header">
+        <div>
+          <h1>🏆 Lesson Summary & Glossary</h1>
+          <p>Progress is saved automatically. Export your vocabulary to Anki or sync your personal word bank.</p>
+        </div>
+        <div class="header-controls">
+          <button class="btn" id="exportProgressBtn" title="Download vocab-progress.json to sync with vocab/<lang>.json">Save Vocab Progress</button>
+          <button class="btn btn-primary" id="exportAnkiBtn">Export to Anki (.tsv)</button>
+        </div>
+      </div>
+
+      <div class="stat-grid">
+        <div class="stat-box"><div class="stat-num">${pct}%</div><div class="stat-label">Lesson Completed</div></div>
+        <div class="stat-box"><div class="stat-num">${state.xp}</div><div class="stat-label">XP Earned</div></div>
+        <div class="stat-box"><div class="stat-num">${acc}%</div><div class="stat-label">Accuracy</div></div>
+        <div class="stat-box"><div class="stat-num">${state.flashcards.known.length}/${LESSON_DATA.vocab.length}</div><div class="stat-label">Words Mastered</div></div>
+      </div>
+
+      ${reviewWords.length ? `
+        <h3 style="margin:0 0 10px;">⭐ Marked for Review (${reviewWords.length})</h3>
+        <div style="display:grid;gap:8px;margin-bottom:22px;">
+          ${reviewWords.map(v => `
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border-radius:10px;background:var(--bg);border:1px solid var(--border);gap:10px;flex-wrap:wrap;">
+              <div><strong>${escapeHtml(v.word)}</strong> — ${escapeHtml(v.translation)}</div>
+              ${renderAudioPlayer("vocab_" + v.id, v.audioText || v.word.replace(/\(.*?\)/g, ""), { compact: true })}
+            </div>`).join("")}
+        </div>` : ""}
+
+      <h3 style="margin:0 0 10px;">📚 Lesson Glossary (${LESSON_DATA.vocab.length} words)</h3>
+      <div style="display:grid;gap:8px;">
+        ${LESSON_DATA.vocab.map(v => `
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border-radius:10px;background:var(--bg);border:1px solid var(--border);gap:12px;flex-wrap:wrap;">
+            <div style="min-width:200px;flex:1;">
+              <span class="pos-pill pos-${v.pos}" style="margin-right:8px;">${escapeHtml(v.posLabel)}</span>
+              <strong>${escapeHtml(v.word)}</strong> — <span style="color:var(--primary);font-weight:600;">${escapeHtml(v.translation)}</span>
+              <div style="font-size:12.5px;color:var(--text-muted);margin-top:2px;">${escapeHtml(v.note)}</div>
+            </div>
+            ${renderAudioPlayer("vocab_" + v.id, v.audioText || v.word.replace(/\(.*?\)/g, ""), { compact: true })}
+          </div>`).join("")}
+      </div>
+      ${sectionFooterHtml(prevId, nextId)}
+    `;
+
+    document.getElementById("exportProgressBtn").addEventListener("click", exportVocabProgressJson);
+    document.getElementById("exportAnkiBtn").addEventListener("click", () => {
+      const lines = LESSON_DATA.vocab.map(v =>
+        [v.word, `${v.translation} — ${v.note}`, v.example].map(s => s.replace(/\t|\n/g, " ")).join("\t")
+      );
+      const blob = new Blob([lines.join("\n")], { type: "text/tab-separated-values;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `${LESSON_DATA.meta.id}-anki.tsv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+  }
+
+  // --- Global Controls ---
+  document.getElementById("speedBtn").addEventListener("click", () => {
+    const cycle = [0.75, 1.0, 1.25];
+    const next = cycle[(cycle.indexOf(state.ttsRate) + 1) % cycle.length];
+    state.ttsRate = next;
+    ui.clipRates = {};
+    saveState();
+    updateHeader();
+    renderMain();
+  });
+  document.getElementById("themeBtn").addEventListener("click", () => {
+    state.theme = state.theme === "dark" ? "light" : "dark";
+    saveState();
+    updateHeader();
+  });
+  document.getElementById("resetBtn").addEventListener("click", () => {
+    if (!confirm("Reset all progress for this entire lesson?")) return;
+    stopAllAudio();
+    localStorage.removeItem(STORAGE_KEY);
+    state = defaultState();
+    ui = freshUiState();
+    initTabTransientState(state.activeTab);
+    updateHeader();
+    renderMain();
+  });
+
+  // Close selection popover on outside click / Escape
+  document.addEventListener("mousedown", (e) => {
+    const pop = document.getElementById("selPopover");
+    if (pop && pop.classList.contains("open") && !pop.contains(e.target) && !e.target.classList.contains("word-plain")) {
+      closeSelPopover();
+    }
+  });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeSelPopover(); });
+
+  // Boot
+  hydrateCustomWords();
+  loadSharedVocabStatuses();
+  renderHeaderStatic();
+  initTabTransientState(state.activeTab);
+  updateHeader();
+  renderMain();
+  probeAutoSyncServer();
+  </script>
+</body>
+</html>

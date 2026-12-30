@@ -1,0 +1,810 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>__HUB_TITLE__</title>
+  <style>
+    :root {
+      --bg: #f6f5f0;
+      --surface: #ffffff;
+      --surface-2: #f0eee7;
+      --border: #e2dfd5;
+      --text: #181c24;
+      --text-muted: #5a6272;
+      --primary: #2563eb;
+      --primary-soft: #eff6ff;
+      --primary-hover: #1d4ed8;
+      --success: #059669;
+      --success-soft: #ecfdf5;
+      --error: #dc2626;
+      --error-soft: #fef2f2;
+      --warn: #d97706;
+      --warn-soft: #fffbeb;
+      --der: #2563eb; --der-bg: #eff6ff;
+      --die: #db2777; --die-bg: #fdf2f8;
+      --das: #059669; --das-bg: #ecfdf5;
+      --verb: #7c3aed; --verb-bg: #f5f3ff;
+      --adj: #d97706; --adj-bg: #fffbeb;
+      --radius: 14px;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Inter", Helvetica, Arial, sans-serif;
+      --font-serif: Georgia, "Times New Roman", serif;
+    }
+    [data-theme="dark"] {
+      --bg: #0f131a;
+      --surface: #171d27;
+      --surface-2: #202836;
+      --border: #2c3648;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --primary: #60a5fa;
+      --primary-soft: rgba(59, 130, 246, 0.15);
+      --primary-hover: #93c5fd;
+      --success: #34d399;
+      --success-soft: rgba(16, 185, 129, 0.15);
+      --error: #f87171;
+      --error-soft: rgba(239, 68, 68, 0.15);
+      --warn: #fbbf24;
+      --warn-soft: rgba(245, 158, 11, 0.15);
+      --der: #60a5fa; --der-bg: rgba(59, 130, 246, 0.16);
+      --die: #f472b6; --die-bg: rgba(236, 72, 153, 0.16);
+      --das: #34d399; --das-bg: rgba(16, 185, 129, 0.16);
+      --verb: #a78bfa; --verb-bg: rgba(139, 92, 246, 0.16);
+      --adj: #fbbf24; --adj-bg: rgba(245, 158, 11, 0.16);
+      --shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); font-family: var(--font); line-height: 1.55; }
+    button, input, select { font-family: inherit; }
+
+    .topbar {
+      position: sticky; top: 0; z-index: 40;
+      background: var(--surface); border-bottom: 1px solid var(--border);
+      padding: 12px 20px; display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+      box-shadow: var(--shadow);
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-icon {
+      width: 38px; height: 38px; border-radius: 11px;
+      background: linear-gradient(135deg, #059669, #2563eb);
+      color: #fff; display: grid; place-items: center; font-weight: 800; font-size: 15px;
+    }
+    .brand-title { font-weight: 800; font-size: 16px; }
+    .brand-sub { font-size: 12px; color: var(--text-muted); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .topbar-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    .badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 2px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 700;
+      background: var(--surface-2); color: var(--text-muted);
+    }
+    .badge-primary { background: var(--primary-soft); color: var(--primary); }
+    .badge-success { background: var(--success-soft); color: var(--success); }
+    .badge-warn { background: var(--warn-soft); color: var(--warn); }
+
+    .container { max-width: 1140px; margin: 0 auto; padding: 20px; }
+
+    .btn {
+      border: 1px solid var(--border); background: var(--surface); color: var(--text);
+      padding: 8px 14px; border-radius: 10px; font-size: 13.5px; font-weight: 600;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: all 0.15s ease;
+    }
+    .btn:hover:not(:disabled) { background: var(--surface-2); border-color: var(--primary); }
+    .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+    .btn-success { background: var(--success); color: #fff; border-color: var(--success); }
+    .btn-sm { padding: 5px 10px; font-size: 12.5px; border-radius: 8px; }
+
+    .stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 20px; }
+    .stat-box { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 15px; text-align: center; box-shadow: var(--shadow); }
+    .stat-num { font-size: 26px; font-weight: 800; color: var(--primary); }
+    .stat-label { font-size: 12.5px; color: var(--text-muted); }
+
+    .lessons-strip {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 14px 18px; margin-bottom: 20px; box-shadow: var(--shadow);
+      display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+    }
+    .lesson-link {
+      text-decoration: none; color: var(--text); background: var(--bg);
+      border: 1px solid var(--border); border-radius: 10px; padding: 6px 12px;
+      font-size: 13px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px;
+    }
+    .lesson-link:hover { border-color: var(--primary); color: var(--primary); }
+
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; }
+    .tab-btn {
+      border: 1.5px solid var(--border); background: var(--surface); color: var(--text);
+      padding: 9px 16px; border-radius: 11px; font-size: 14px; font-weight: 700; cursor: pointer;
+    }
+    .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    .panel {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 22px; box-shadow: var(--shadow);
+    }
+
+    .toolbar { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; align-items: center; }
+    .search-input, .select-input {
+      padding: 9px 13px; border-radius: 10px; border: 1.5px solid var(--border);
+      background: var(--bg); color: var(--text); font-size: 14px; outline: none;
+    }
+    .search-input { flex: 1; min-width: 210px; }
+    .search-input:focus, .select-input:focus { border-color: var(--primary); }
+
+    .pos-pill { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 700; background: var(--surface-2); color: var(--text-muted); }
+    .pos-noun-m { background: var(--der-bg); color: var(--der); }
+    .pos-noun-f { background: var(--die-bg); color: var(--die); }
+    .pos-noun-n { background: var(--das-bg); color: var(--das); }
+    .pos-noun, .pos-noun-pl { background: var(--warn-soft); color: var(--warn); }
+    .pos-verb, .pos-verb-sep { background: var(--verb-bg); color: var(--verb); }
+    .pos-adj, .pos-adv, .pos-phrase { background: var(--adj-bg); color: var(--adj); }
+
+    .vocab-card {
+      background: var(--bg); border: 1px solid var(--border); border-radius: 12px;
+      padding: 15px 17px; margin-bottom: 10px;
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .vocab-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+    .status-group { display: inline-flex; gap: 4px; background: var(--surface); border: 1px solid var(--border); border-radius: 9px; padding: 3px; }
+    .st-btn {
+      border: none; background: transparent; color: var(--text-muted);
+      padding: 4px 9px; border-radius: 7px; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .st-btn.active-learning { background: var(--primary-soft); color: var(--primary); }
+    .st-btn.active-review { background: var(--warn-soft); color: var(--warn); }
+    .st-btn.active-known { background: var(--success-soft); color: var(--success); }
+
+    .example-list { display: flex; flex-direction: column; gap: 6px; }
+    .example-item {
+      font-family: var(--font-serif); font-size: 13.5px; color: var(--text-muted);
+      background: var(--surface); padding: 7px 11px; border-radius: 8px; border-left: 3px solid var(--border);
+    }
+
+    /* Inline Audio Player */
+    .audio-player {
+      display: inline-flex; align-items: center; gap: 7px;
+      background: var(--surface); color: var(--text);
+      border: 1px solid var(--border); border-radius: 10px;
+      padding: 4px 9px; min-width: 215px; max-width: 100%;
+    }
+    .audio-player.is-playing { border-color: var(--primary); box-shadow: 0 0 0 2px rgba(37,99,235,0.14); }
+    .ap-play {
+      width: 26px; height: 26px; border-radius: 999px; flex-shrink: 0;
+      border: none; background: var(--primary); color: #fff;
+      display: inline-grid; place-items: center; font-size: 11px; cursor: pointer; padding: 0;
+    }
+    .ap-seek { flex: 1; min-width: 68px; height: 5px; margin: 0; accent-color: var(--primary); cursor: pointer; }
+    .ap-seek:disabled { opacity: 0.4; cursor: not-allowed; }
+    .ap-time { font-size: 11px; font-variant-numeric: tabular-nums; color: var(--text-muted); white-space: nowrap; min-width: 58px; text-align: center; }
+    .ap-speed {
+      border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+      border-radius: 7px; padding: 2px 5px; font-size: 11px; font-weight: 700; cursor: pointer;
+    }
+
+    /* Flashcards */
+    .flashcard-stage { max-width: 560px; margin: 10px auto 0; perspective: 1200px; }
+    .flashcard { position: relative; min-height: 290px; cursor: pointer; transform-style: preserve-3d; transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1); }
+    .flashcard.flipped { transform: rotateY(180deg); }
+    .card-face {
+      position: absolute; inset: 0; backface-visibility: hidden;
+      background: var(--bg); border: 1.5px solid var(--border); border-radius: 18px;
+      padding: 26px; display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .card-back { transform: rotateY(180deg); background: var(--surface-2); }
+    .card-word { font-size: 28px; font-weight: 800; text-align: center; margin: 10px 0; }
+    .card-trans { font-size: 22px; font-weight: 700; text-align: center; color: var(--primary); margin: 6px 0; }
+    .flashcard-actions { display: flex; justify-content: center; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
+
+    /* Matching */
+    .match-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
+    .match-col { display: flex; flex-direction: column; gap: 9px; }
+    .match-item {
+      border: 1.5px solid var(--border); background: var(--bg); color: var(--text);
+      padding: 13px 15px; border-radius: 11px; font-size: 14.5px; font-weight: 600;
+      text-align: left; cursor: pointer; display: flex; justify-content: space-between; gap: 8px;
+    }
+    .match-item.selected { border-color: var(--primary); background: var(--primary-soft); }
+    .match-item.matched { border-color: var(--success); background: var(--success-soft); color: var(--success); opacity: 0.75; cursor: default; }
+    .match-item.wrong { border-color: var(--error); background: var(--error-soft); }
+
+    @media (max-width: 640px) { .match-grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon" id="langBadge">DE</div>
+      <div>
+        <div class="brand-title" id="hubTitle">My Vocabulary</div>
+        <div class="brand-sub">
+          <span class="badge" id="syncBadge">Offline mode</span>
+          <span id="hubMeta"></span>
+        </div>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <button class="btn btn-sm btn-primary" id="ankiNewBtn" title="Export only words not previously exported to Anki">Export New to Anki</button>
+      <button class="btn btn-sm" id="ankiAllBtn">Export All to Anki</button>
+      <button class="btn btn-sm" id="exportProgBtn" title="Download vocab-progress.json">Export Progress</button>
+      <label class="btn btn-sm" style="margin:0;">
+        Import
+        <input type="file" id="importProgInput" accept=".json" style="display:none;" />
+      </label>
+      <button class="btn btn-sm" id="themeBtn" aria-label="Toggle theme">🌙</button>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="stat-grid" id="statGrid"></div>
+    <div class="lessons-strip" id="lessonsStrip"></div>
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="catalog">Vocabulary Catalog</button>
+      <button class="tab-btn" data-tab="flashcards">Flashcards (All Lessons)</button>
+      <button class="tab-btn" data-tab="matching">Cross-Lesson Match</button>
+    </div>
+    <section class="panel" id="panelView"></section>
+  </div>
+
+  <script>
+  const INITIAL_BANK = /*__VOCAB_BANK_PLACEHOLDER__*/;
+  const TARGET_LANG = INITIAL_BANK.targetLang || "de-DE";
+  const SHARED_STORAGE_KEY = "liyw_vocab_" + TARGET_LANG;
+  const SPEED_OPTIONS = [0.5, 0.75, 0.85, 1.0, 1.25, 1.5];
+
+  let bank = structuredClone ? structuredClone(INITIAL_BANK) : JSON.parse(JSON.stringify(INITIAL_BANK));
+  let serverOnline = false;
+  let activePlayer = null;
+  let syncTimer = null;
+
+  const ui = {
+    tab: "catalog",
+    theme: localStorage.getItem("liyw_hub_theme") || "light",
+    search: "",
+    statusFilter: "all",
+    lessonFilter: "all",
+    fcFilter: "active",
+    fcIdx: 0,
+    fcFlipped: false,
+    matchPairs: [],
+    matchRight: [],
+    matchLeftSel: null,
+    matchRightSel: null,
+    matchDone: new Set(),
+    clipRates: {}
+  };
+
+  function escapeHtml(s) {
+    return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+  function shuffle(a) {
+    const out = [...a];
+    for (let i = out.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [out[i], out[j]] = [out[j], out[i]];
+    }
+    return out;
+  }
+  function fmtTime(sec) {
+    if (!isFinite(sec) || sec < 0) return "0:00";
+    const s = Math.floor(sec), m = Math.floor(s / 60), r = s % 60;
+    return `${m}:${r < 10 ? "0" : ""}${r}`;
+  }
+
+  /* ---- Shared localStorage + optional local server auto-sync ---- */
+  function loadLocalOverrides() {
+    try {
+      const raw = localStorage.getItem(SHARED_STORAGE_KEY);
+      if (!raw) return;
+      const saved = JSON.parse(raw);
+      const statuses = saved.statuses || {};
+      for (const [k, st] of Object.entries(statuses)) {
+        if (bank.entries[k]) bank.entries[k].status = st;
+      }
+      if (Array.isArray(saved.exportedToAnki)) {
+        bank.exportedToAnki = Array.from(new Set([...(bank.exportedToAnki || []), ...saved.exportedToAnki]));
+      }
+    } catch (e) {}
+  }
+
+  function buildProgressPayload() {
+    const statuses = {};
+    for (const [k, e] of Object.entries(bank.entries)) {
+      statuses[k] = e.status || "learning";
+    }
+    return {
+      targetLang: TARGET_LANG,
+      updatedAt: new Date().toISOString(),
+      statuses,
+      exportedToAnki: bank.exportedToAnki || []
+    };
+  }
+
+  function persistProgress() {
+    const payload = buildProgressPayload();
+    try { localStorage.setItem(SHARED_STORAGE_KEY, JSON.stringify(payload)); } catch (e) {}
+    if (serverOnline) {
+      clearTimeout(syncTimer);
+      syncTimer = setTimeout(() => {
+        fetch(`/api/vocab/${encodeURIComponent(TARGET_LANG)}/sync`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        }).then(r => {
+          if (r.ok) updateSyncBadge("Synced to vocab/" + TARGET_LANG + ".json", "badge-success");
+        }).catch(() => {});
+      }, 250);
+    }
+  }
+
+  function updateSyncBadge(text, cls) {
+    const el = document.getElementById("syncBadge");
+    el.textContent = text;
+    el.className = "badge " + cls;
+  }
+
+  async function probeLocalServer() {
+    if (!location.protocol.startsWith("http")) return;
+    try {
+      const r = await fetch("/api/health", { cache: "no-store" });
+      if (r.ok) {
+        serverOnline = true;
+        updateSyncBadge("Auto-sync active", "badge-success");
+        const vr = await fetch(`/api/vocab/${encodeURIComponent(TARGET_LANG)}`, { cache: "no-store" });
+        if (vr.ok) {
+          const fresh = await vr.json();
+          if (fresh && fresh.entries) {
+            bank = fresh;
+            loadLocalOverrides();
+            renderAll();
+          }
+        }
+      }
+    } catch (e) {}
+  }
+
+  /* ---- Audio Player ---- */
+  function stopAudio() {
+    if (activePlayer) {
+      try {
+        activePlayer.audio.pause();
+        if (activePlayer.el) {
+          activePlayer.el.classList.remove("is-playing");
+          const b = activePlayer.el.querySelector(".ap-play");
+          if (b) b.textContent = "▶";
+        }
+      } catch (e) {}
+      activePlayer = null;
+    }
+    if ("speechSynthesis" in window) {
+      try { window.speechSynthesis.cancel(); } catch (e) {}
+    }
+  }
+
+  function renderPlayer(key, src, fallbackText, stopProp = false) {
+    const rate = ui.clipRates[key] || 1.0;
+    const hasFile = Boolean(src);
+    return `
+      <div class="audio-player" data-key="${escapeHtml(key)}" data-src="${escapeHtml(src || "")}" data-fallback="${escapeHtml(fallbackText || "")}" ${stopProp ? 'onclick="event.stopPropagation()"' : ""}>
+        <button type="button" class="ap-play" aria-label="Play or pause">▶</button>
+        <input type="range" class="ap-seek" min="0" max="1000" value="0" step="1" ${hasFile ? "" : "disabled"} aria-label="Seek audio" />
+        <span class="ap-time">${hasFile ? "0:00 / --:--" : "TTS"}</span>
+        <select class="ap-speed" aria-label="Playback speed">
+          ${SPEED_OPTIONS.map(s => `<option value="${s}" ${Math.abs(rate - s) < 0.01 ? "selected" : ""}>${s}x</option>`).join("")}
+        </select>
+      </div>`;
+  }
+
+  function bindPlayers(root) {
+    root.querySelectorAll(".audio-player").forEach(el => {
+      const key = el.dataset.key;
+      const src = el.dataset.src;
+      const fallback = el.dataset.fallback;
+      const playBtn = el.querySelector(".ap-play");
+      const seek = el.querySelector(".ap-seek");
+      const timeEl = el.querySelector(".ap-time");
+      const speedSel = el.querySelector(".ap-speed");
+      let audio = null;
+      let seeking = false;
+
+      function updateTime(c, d) {
+        if (!isFinite(d) || d <= 0) { timeEl.textContent = `${fmtTime(c)} / --:--`; return; }
+        timeEl.textContent = `${fmtTime(c)} / ${fmtTime(d)}`;
+        if (!seeking) seek.value = String(Math.round((c / d) * 1000));
+      }
+      function ensure() {
+        if (audio || !src) return audio;
+        audio = new Audio(src);
+        audio.preload = "metadata";
+        audio.playbackRate = Number(speedSel.value);
+        audio.preservesPitch = true;
+        audio.webkitPreservesPitch = true;
+        audio.addEventListener("loadedmetadata", () => updateTime(audio.currentTime || 0, audio.duration));
+        audio.addEventListener("timeupdate", () => updateTime(audio.currentTime || 0, audio.duration));
+        audio.addEventListener("ended", () => {
+          el.classList.remove("is-playing"); playBtn.textContent = "▶";
+          if (isFinite(audio.duration)) { seek.value = "0"; updateTime(0, audio.duration); }
+          if (activePlayer && activePlayer.audio === audio) activePlayer = null;
+        });
+        audio.addEventListener("pause", () => { el.classList.remove("is-playing"); playBtn.textContent = "▶"; });
+        audio.addEventListener("play", () => { el.classList.add("is-playing"); playBtn.textContent = "⏸"; });
+        return audio;
+      }
+      if (src) ensure();
+
+      playBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        if (!src) {
+          stopAudio();
+          if ("speechSynthesis" in window && fallback) {
+            const u = new SpeechSynthesisUtterance(fallback);
+            u.lang = TARGET_LANG;
+            u.rate = Number(speedSel.value);
+            window.speechSynthesis.speak(u);
+          }
+          return;
+        }
+        const a = ensure();
+        if (activePlayer && activePlayer.audio === a && !a.paused) { a.pause(); return; }
+        stopAudio();
+        a.playbackRate = Number(speedSel.value);
+        a.preservesPitch = true;
+        a.webkitPreservesPitch = true;
+        if (isFinite(a.duration) && a.currentTime >= a.duration - 0.05) a.currentTime = 0;
+        activePlayer = { audio: a, el };
+        a.play().catch(() => {});
+      });
+
+      seek.addEventListener("pointerdown", () => { seeking = true; });
+      seek.addEventListener("pointerup", () => { seeking = false; });
+      seek.addEventListener("click", (e) => e.stopPropagation());
+      seek.addEventListener("input", (e) => {
+        e.stopPropagation();
+        const a = ensure();
+        if (a && isFinite(a.duration) && a.duration > 0) {
+          timeEl.textContent = `${fmtTime((Number(seek.value) / 1000) * a.duration)} / ${fmtTime(a.duration)}`;
+        }
+      });
+      seek.addEventListener("change", (e) => {
+        e.stopPropagation(); seeking = false;
+        const a = ensure();
+        if (a && isFinite(a.duration) && a.duration > 0) {
+          a.currentTime = (Number(seek.value) / 1000) * a.duration;
+          updateTime(a.currentTime, a.duration);
+        }
+      });
+      speedSel.addEventListener("click", (e) => e.stopPropagation());
+      speedSel.addEventListener("change", (e) => {
+        e.stopPropagation();
+        const r = Number(speedSel.value);
+        ui.clipRates[key] = r;
+        if (audio) { audio.playbackRate = r; audio.preservesPitch = true; audio.webkitPreservesPitch = true; }
+      });
+    });
+  }
+
+  function allEntries() {
+    return Object.values(bank.entries || {}).sort((a, b) => (b.lastSeen || "").localeCompare(a.lastSeen || "") || a.lemma.localeCompare(b.lemma));
+  }
+
+  function setWordStatus(lemmaKey, status) {
+    if (!bank.entries[lemmaKey]) return;
+    bank.entries[lemmaKey].status = status;
+    persistProgress();
+    renderAll();
+  }
+
+  function renderHeaderAndStats() {
+    document.documentElement.setAttribute("data-theme", ui.theme);
+    document.getElementById("themeBtn").textContent = ui.theme === "dark" ? "☀️" : "🌙";
+    document.getElementById("langBadge").textContent = TARGET_LANG.split("-")[0].toUpperCase();
+    document.getElementById("hubTitle").textContent = `My Vocabulary (${TARGET_LANG})`;
+
+    const entries = allEntries();
+    const lessons = Object.values(bank.lessons || {});
+    const counts = { learning: 0, review: 0, known: 0 };
+    entries.forEach(e => {
+      const st = e.status === "new" ? "learning" : (e.status || "learning");
+      counts[st] = (counts[st] || 0) + 1;
+    });
+    const unexported = entries.filter(e => !(bank.exportedToAnki || []).includes(e.lemmaKey)).length;
+    document.getElementById("ankiNewBtn").textContent = `Export New to Anki (${unexported})`;
+    document.getElementById("hubMeta").textContent = `Total words: ${entries.length} · Lessons: ${lessons.length}`;
+
+    document.getElementById("statGrid").innerHTML = `
+      <div class="stat-box"><div class="stat-num">${entries.length}</div><div class="stat-label">Total Words</div></div>
+      <div class="stat-box"><div class="stat-num" style="color:var(--primary);">${counts.learning}</div><div class="stat-label">Learning / New</div></div>
+      <div class="stat-box"><div class="stat-num" style="color:var(--warn);">${counts.review}</div><div class="stat-label">Needs Review</div></div>
+      <div class="stat-box"><div class="stat-num" style="color:var(--success);">${counts.known}</div><div class="stat-label">Mastered (Known)</div></div>
+      <div class="stat-box"><div class="stat-num">${lessons.length}</div><div class="stat-label">Lessons Tracked</div></div>
+    `;
+
+    document.getElementById("lessonsStrip").innerHTML = `
+      <span style="font-size:13px;font-weight:700;color:var(--text-muted);">Lessons:</span>
+      ${lessons.length ? lessons.map(l => `
+        <a class="lesson-link" href="${escapeHtml(l.url)}">
+          <span>${escapeHtml(l.title)}</span>
+          <span class="badge">${l.vocabCount} words</span>
+        </a>`).join("") : '<span style="font-size:13px;color:var(--text-muted);">No lessons yet</span>'}
+    `;
+  }
+
+  function renderCatalog(panel) {
+    const lessons = Object.values(bank.lessons || {});
+    const q = ui.search.trim().toLowerCase();
+    const filtered = allEntries().filter(e => {
+      const st = e.status === "new" ? "learning" : (e.status || "learning");
+      if (ui.statusFilter !== "all" && st !== ui.statusFilter) return false;
+      if (ui.lessonFilter !== "all" && !(e.lessons || []).includes(ui.lessonFilter)) return false;
+      if (q) {
+        const hay = `${e.word} ${e.lemma} ${e.translation} ${e.note} ${(e.examples || []).map(x => x.text).join(" ")}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+
+    panel.innerHTML = `
+      <div class="toolbar">
+        <input class="search-input" id="searchInp" value="${escapeHtml(ui.search)}" placeholder="Search word, translation, or example..." />
+        <select class="select-input" id="statusSel">
+          <option value="all" ${ui.statusFilter === "all" ? "selected" : ""}>All statuses</option>
+          <option value="learning" ${ui.statusFilter === "learning" ? "selected" : ""}>Learning / New</option>
+          <option value="review" ${ui.statusFilter === "review" ? "selected" : ""}>Needs Review</option>
+          <option value="known" ${ui.statusFilter === "known" ? "selected" : ""}>Known</option>
+        </select>
+        <select class="select-input" id="lessonSel">
+          <option value="all" ${ui.lessonFilter === "all" ? "selected" : ""}>All lessons</option>
+          ${lessons.map(l => `<option value="${escapeHtml(l.id)}" ${ui.lessonFilter === l.id ? "selected" : ""}>${escapeHtml(l.title)}</option>`).join("")}
+        </select>
+      </div>
+
+      <div style="font-size:13px;color:var(--text-muted);margin-bottom:12px;">Showing <strong>${filtered.length}</strong> words</div>
+
+      ${filtered.map(e => {
+        const st = e.status === "new" ? "learning" : (e.status || "learning");
+        return `
+          <div class="vocab-card">
+            <div class="vocab-top">
+              <div>
+                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px;">
+                  <span class="pos-pill pos-${escapeHtml(e.pos)}">${escapeHtml(e.posLabel)}</span>
+                  <strong style="font-size:17px;">${escapeHtml(e.word)}</strong>
+                  <span style="color:var(--primary);font-weight:700;">— ${escapeHtml(e.translation)}</span>
+                  <span class="badge">seen: ${e.seenCount || 1}</span>
+                </div>
+                <div style="font-size:13px;color:var(--text-muted);">${escapeHtml(e.note)}</div>
+              </div>
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                ${renderPlayer(e.lemmaKey, e.audioPath, e.audioText || e.lemma)}
+                <div class="status-group">
+                  <button class="st-btn ${st === "learning" ? "active-learning" : ""}" data-set="${escapeHtml(e.lemmaKey)}:learning">Learning</button>
+                  <button class="st-btn ${st === "review" ? "active-review" : ""}" data-set="${escapeHtml(e.lemmaKey)}:review">↻ Review</button>
+                  <button class="st-btn ${st === "known" ? "active-known" : ""}" data-set="${escapeHtml(e.lemmaKey)}:known">✓ Known</button>
+                </div>
+              </div>
+            </div>
+            ${(e.examples && e.examples.length) ? `
+              <div class="example-list">
+                ${e.examples.map(ex => `<div class="example-item">"${escapeHtml(ex.text)}" <span style="font-family:var(--font);font-size:11.5px;opacity:0.75;">(${escapeHtml(ex.lessonId)})</span></div>`).join("")}
+              </div>` : ""}
+          </div>`;
+      }).join("")}
+    `;
+
+    const sInp = document.getElementById("searchInp");
+    sInp.addEventListener("input", () => { ui.search = sInp.value; renderPanel(); });
+    document.getElementById("statusSel").addEventListener("change", (ev) => { ui.statusFilter = ev.target.value; renderPanel(); });
+    document.getElementById("lessonSel").addEventListener("change", (ev) => { ui.lessonFilter = ev.target.value; renderPanel(); });
+    panel.querySelectorAll("[data-set]").forEach(b => {
+      b.addEventListener("click", () => {
+        const [k, st] = b.dataset.set.split(":");
+        setWordStatus(k, st);
+      });
+    });
+  }
+
+  function renderFlashcards(panel) {
+    const entries = allEntries();
+    const deck = entries.filter(e => {
+      const st = e.status === "new" ? "learning" : (e.status || "learning");
+      if (ui.fcFilter === "active") return st !== "known";
+      if (ui.fcFilter === "review") return st === "review";
+      if (ui.fcFilter === "known") return st === "known";
+      return true;
+    });
+    if (ui.fcIdx >= deck.length) ui.fcIdx = 0;
+    const card = deck[ui.fcIdx];
+
+    panel.innerHTML = `
+      <div class="toolbar">
+        ${[
+          ["active", "Learning + Review"],
+          ["review", "Review Only"],
+          ["all", "All Words"],
+          ["known", "Known"]
+        ].map(([k, lbl]) => `<button class="btn btn-sm ${ui.fcFilter === k ? "btn-primary" : ""}" data-fcf="${k}">${lbl}</button>`).join("")}
+      </div>
+
+      ${!card ? `<div style="padding:20px;text-align:center;color:var(--text-muted);">No cards in this filter yet.</div>` : `
+        <div class="flashcard-stage">
+          <div style="text-align:center;font-size:13px;color:var(--text-muted);margin-bottom:8px;">
+            Card <strong>${ui.fcIdx + 1}</strong> of ${deck.length} · lessons: ${card.seenCount || 1}
+          </div>
+          <div class="flashcard ${ui.fcFlipped ? "flipped" : ""}" id="hubFc">
+            <div class="card-face">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+                <span class="pos-pill pos-${escapeHtml(card.pos)}">${escapeHtml(card.posLabel)}</span>
+                ${renderPlayer(card.lemmaKey, card.audioPath, card.audioText || card.lemma, true)}
+              </div>
+              <div class="card-word">${escapeHtml(card.word)}</div>
+              <div style="text-align:center;font-size:13px;color:var(--text-muted);">Click card to flip</div>
+            </div>
+            <div class="card-face card-back">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <span class="pos-pill pos-${escapeHtml(card.pos)}">${escapeHtml(card.posLabel)}</span>
+                <span style="font-size:12px;color:var(--text-muted);">${escapeHtml(card.word)}</span>
+              </div>
+              <div>
+                <div class="card-trans">${escapeHtml(card.translation)}</div>
+                <div style="font-size:13.5px;color:var(--text-muted);text-align:center;margin-bottom:8px;">${escapeHtml(card.note)}</div>
+              </div>
+              <div class="example-item">"${escapeHtml((card.examples && card.examples[0] && card.examples[0].text) || "")}"</div>
+            </div>
+          </div>
+          <div class="flashcard-actions">
+            <button class="btn" id="fcPrev">← Previous</button>
+            <button class="btn" id="fcRev" style="border-color:var(--warn);color:var(--warn);">↻ Review Later</button>
+            <button class="btn btn-success" id="fcKnow">✓ Known</button>
+            <button class="btn" id="fcNext">Next →</button>
+          </div>
+        </div>`}
+    `;
+
+    panel.querySelectorAll("[data-fcf]").forEach(b => b.addEventListener("click", () => {
+      ui.fcFilter = b.dataset.fcf; ui.fcIdx = 0; ui.fcFlipped = false; renderPanel();
+    }));
+    if (card) {
+      document.getElementById("hubFc").addEventListener("click", () => { ui.fcFlipped = !ui.fcFlipped; renderPanel(); });
+      document.getElementById("fcPrev").addEventListener("click", () => { ui.fcIdx = (ui.fcIdx - 1 + deck.length) % deck.length; ui.fcFlipped = false; renderPanel(); });
+      document.getElementById("fcNext").addEventListener("click", () => { ui.fcIdx = (ui.fcIdx + 1) % deck.length; ui.fcFlipped = false; renderPanel(); });
+      document.getElementById("fcRev").addEventListener("click", () => { ui.fcFlipped = false; ui.fcIdx = (ui.fcIdx + 1) % Math.max(1, deck.length); setWordStatus(card.lemmaKey, "review"); });
+      document.getElementById("fcKnow").addEventListener("click", () => { ui.fcFlipped = false; setWordStatus(card.lemmaKey, "known"); });
+    }
+  }
+
+  function initMatchRound() {
+    const pool = allEntries().filter(e => e.status !== "known");
+    const source = pool.length >= 4 ? pool : allEntries();
+    ui.matchPairs = shuffle(source).slice(0, Math.min(6, source.length));
+    ui.matchRight = shuffle(ui.matchPairs.map((e, i) => ({ idx: i, translation: e.translation })));
+    ui.matchLeftSel = null;
+    ui.matchRightSel = null;
+    ui.matchDone = new Set();
+  }
+
+  function renderMatching(panel) {
+    if (!ui.matchPairs.length) initMatchRound();
+    const doneAll = ui.matchDone.size === ui.matchPairs.length && ui.matchPairs.length > 0;
+    panel.innerHTML = `
+      <div class="toolbar" style="justify-content:space-between;">
+        <span style="font-size:14px;color:var(--text-muted);">Random pairs from your active vocabulary across all lessons (prioritizing Learning and Review).</span>
+        <button class="btn btn-sm btn-primary" id="newMatchBtn">New Round</button>
+      </div>
+      <div class="match-grid">
+        <div class="match-col">
+          ${ui.matchPairs.map((e, i) => `
+            <button class="match-item ${ui.matchDone.has(i) ? "matched" : ""} ${ui.matchLeftSel === i ? "selected" : ""}" data-ml="${i}" ${ui.matchDone.has(i) ? "disabled" : ""}>
+              <span>${escapeHtml(e.lemma)}</span><span>${ui.matchDone.has(i) ? "✓" : ""}</span>
+            </button>`).join("")}
+        </div>
+        <div class="match-col">
+          ${ui.matchRight.map(item => `
+            <button class="match-item ${ui.matchDone.has(item.idx) ? "matched" : ""} ${ui.matchRightSel === item.idx ? "selected" : ""}" data-mr="${item.idx}" ${ui.matchDone.has(item.idx) ? "disabled" : ""}>
+              <span>${escapeHtml(item.translation)}</span><span>${ui.matchDone.has(item.idx) ? "✓" : ""}</span>
+            </button>`).join("")}
+        </div>
+      </div>
+      ${doneAll ? `<div style="margin-top:16px;padding:12px;border-radius:10px;background:var(--success-soft);color:var(--success);font-weight:700;">Round complete! Click "New Round" for another set.</div>` : ""}
+    `;
+    document.getElementById("newMatchBtn").addEventListener("click", () => { initMatchRound(); renderPanel(); });
+
+    function check() {
+      if (ui.matchLeftSel === null || ui.matchRightSel === null) return;
+      const l = ui.matchLeftSel, r = ui.matchRightSel;
+      if (l === r) {
+        ui.matchDone.add(l);
+        const e = ui.matchPairs[l];
+        if (e.audioPath) {
+          stopAudio();
+          const a = new Audio(e.audioPath);
+          activePlayer = { audio: a, el: null };
+          a.play().catch(() => {});
+        }
+        ui.matchLeftSel = null; ui.matchRightSel = null;
+        renderPanel();
+      } else {
+        const lb = panel.querySelector(`[data-ml="${l}"]`);
+        const rb = panel.querySelector(`[data-mr="${r}"]`);
+        if (lb) lb.classList.add("wrong");
+        if (rb) rb.classList.add("wrong");
+        setTimeout(() => { ui.matchLeftSel = null; ui.matchRightSel = null; renderPanel(); }, 400);
+      }
+    }
+    panel.querySelectorAll("[data-ml]").forEach(b => b.addEventListener("click", () => { ui.matchLeftSel = Number(b.dataset.ml); if (ui.matchRightSel !== null) check(); else renderPanel(); }));
+    panel.querySelectorAll("[data-mr]").forEach(b => b.addEventListener("click", () => { ui.matchRightSel = Number(b.dataset.mr); if (ui.matchLeftSel !== null) check(); else renderPanel(); }));
+  }
+
+  function renderPanel() {
+    stopAudio();
+    const panel = document.getElementById("panelView");
+    if (ui.tab === "catalog") renderCatalog(panel);
+    else if (ui.tab === "flashcards") renderFlashcards(panel);
+    else renderMatching(panel);
+    bindPlayers(panel);
+  }
+
+  function renderAll() {
+    renderHeaderAndStats();
+    renderPanel();
+  }
+
+  function downloadBlob(content, filename, mime) {
+    const blob = new Blob([content], { type: mime });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url; a.download = filename; a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  function exportAnki(onlyNew) {
+    const exportedSet = new Set(bank.exportedToAnki || []);
+    const items = allEntries().filter(e => !onlyNew || !exportedSet.has(e.lemmaKey));
+    if (!items.length) { alert("No new words to export to Anki."); return; }
+    const lines = items.map(e => {
+      const ex = (e.examples && e.examples[0] && e.examples[0].text) || "";
+      return [e.word, `${e.translation} — ${e.note}`, ex].map(s => String(s).replace(/\t|\n/g, " ")).join("\t");
+    });
+    downloadBlob(lines.join("\n"), `anki-${TARGET_LANG}-${onlyNew ? "new" : "all"}.tsv`, "text/tab-separated-values;charset=utf-8;");
+    items.forEach(e => exportedSet.add(e.lemmaKey));
+    bank.exportedToAnki = Array.from(exportedSet);
+    persistProgress();
+    renderHeaderAndStats();
+  }
+
+  document.querySelectorAll("[data-tab]").forEach(b => b.addEventListener("click", () => {
+    ui.tab = b.dataset.tab;
+    document.querySelectorAll("[data-tab]").forEach(x => x.classList.toggle("active", x.dataset.tab === ui.tab));
+    if (ui.tab === "matching") initMatchRound();
+    renderPanel();
+  }));
+  document.getElementById("themeBtn").addEventListener("click", () => {
+    ui.theme = ui.theme === "dark" ? "light" : "dark";
+    localStorage.setItem("liyw_hub_theme", ui.theme);
+    renderHeaderAndStats();
+  });
+  document.getElementById("ankiNewBtn").addEventListener("click", () => exportAnki(true));
+  document.getElementById("ankiAllBtn").addEventListener("click", () => exportAnki(false));
+  document.getElementById("exportProgBtn").addEventListener("click", () => {
+    downloadBlob(JSON.stringify(buildProgressPayload(), null, 2), `vocab-progress-${TARGET_LANG}.json`, "application/json;charset=utf-8;");
+  });
+  document.getElementById("importProgInput").addEventListener("change", (ev) => {
+    const file = ev.target.files && ev.target.files[0];
+    if (!file) return;
+    file.text().then(txt => {
+      const data = JSON.parse(txt);
+      for (const [k, st] of Object.entries(data.statuses || {})) {
+        if (bank.entries[k]) bank.entries[k].status = st;
+      }
+      persistProgress();
+      renderAll();
+      alert("Vocabulary progress imported.");
+    }).catch(() => alert("Could not parse JSON file."));
+  });
+
+  loadLocalOverrides();
+  renderAll();
+  probeLocalServer();
+  </script>
+</body>
+</html>

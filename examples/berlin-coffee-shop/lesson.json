@@ -1,0 +1,537 @@
+{
+  "meta": {
+    "id": "berlin-coffee-shop",
+    "title": "Ein Morgen im Café — Berlin",
+    "subtitle": "Original Sample Lesson · German A1–A2",
+    "level": "A1–A2",
+    "targetLang": "de-DE",
+    "targetLangCode": "DE",
+    "nativeLang": "en",
+    "specialChars": ["ä", "ö", "ü", "ß", "Ä", "Ö", "Ü"],
+    "flashcardTip": "Click any card to flip it. Article colors: blue = der, pink = die, green = das."
+  },
+  "wordGlossary": {
+    "morgen": { "lemma": "der Morgen", "tr": "morning", "pos": "noun-m" },
+    "früh": { "lemma": "früh", "tr": "early", "pos": "adj" },
+    "sonne": { "lemma": "die Sonne", "tr": "sun", "pos": "noun-f" },
+    "scheint": { "lemma": "scheinen", "tr": "to shine", "pos": "verb" },
+    "kleines": { "lemma": "klein", "tr": "small", "pos": "adj" },
+    "ecke": { "lemma": "die Ecke", "tr": "corner", "pos": "noun-f" },
+    "immer": { "lemma": "immer", "tr": "always", "pos": "adv" },
+    "ruhig": { "lemma": "ruhig", "tr": "quiet, calm", "pos": "adj" },
+    "kaffee": { "lemma": "der Kaffee", "tr": "coffee", "pos": "noun-m" },
+    "kuchen": { "lemma": "der Kuchen", "tr": "cake", "pos": "noun-m" },
+    "lächelt": { "lemma": "lächeln", "tr": "to smile", "pos": "verb" },
+    "heute": { "lemma": "heute", "tr": "today", "pos": "adv" },
+    "bitte": { "lemma": "bitte", "tr": "please / you're welcome", "pos": "phrase" },
+    "möchte": { "lemma": "möchten", "tr": "would like", "pos": "verb" },
+    "wasser": { "lemma": "das Wasser", "tr": "water", "pos": "noun-n" },
+    "fenster": { "lemma": "das Fenster", "tr": "window", "pos": "noun-n" },
+    "liest": { "lemma": "lesen", "tr": "to read", "pos": "verb" },
+    "zeitung": { "lemma": "die Zeitung", "tr": "newspaper", "pos": "noun-f" },
+    "plötzlich": { "lemma": "plötzlich", "tr": "suddenly", "pos": "adv" },
+    "freundin": { "lemma": "die Freundin", "tr": "friend (female)", "pos": "noun-f" },
+    "entschuldigung": { "lemma": "die Entschuldigung", "tr": "excuse me / sorry", "pos": "noun-f" },
+    "zug": { "lemma": "der Zug", "tr": "train", "pos": "noun-m" },
+    "später": { "lemma": "spät (später)", "tr": "later", "pos": "adj" },
+    "zusammen": { "lemma": "zusammen", "tr": "together", "pos": "adv" }
+  },
+  "vocab": [
+    {
+      "id": "stammcafe",
+      "lemma": "das Stammcafé",
+      "word": "das Stammcafé",
+      "audioText": "das Stammcafé",
+      "translation": "regular / favorite café",
+      "pos": "noun-n",
+      "posLabel": "das · noun",
+      "note": "Compound noun: der Stamm (regular/core) + das Café. The final noun determines the gender (das).",
+      "example": "Am Samstagmorgen geht Lukas in sein kleines Stammcafé an der Ecke."
+    },
+    {
+      "id": "gemuetlich",
+      "lemma": "gemütlich",
+      "word": "gemütlich",
+      "audioText": "gemütlich",
+      "translation": "cozy, comfortable",
+      "pos": "adj",
+      "posLabel": "adjective",
+      "note": "Classic German cultural word describing a warm, relaxed atmosphere.",
+      "example": "Drinnen ist es warm und sehr gemütlich."
+    },
+    {
+      "id": "bestellen",
+      "lemma": "bestellen",
+      "word": "bestellen",
+      "audioText": "bestellen",
+      "translation": "to order",
+      "pos": "verb",
+      "posLabel": "verb",
+      "note": "Inseparable prefix be- -> Perfekt has no ge-: hat bestellt.",
+      "example": "Lukas möchte einen Cappuccino und ein Stück Apfelkuchen bestellen."
+    },
+    {
+      "id": "hafermilch",
+      "lemma": "die Hafermilch",
+      "word": "die Hafermilch",
+      "audioText": "die Hafermilch",
+      "translation": "oat milk",
+      "pos": "noun-f",
+      "posLabel": "die · noun",
+      "note": "der Hafer (oats) + die Milch (milk) -> feminine die Hafermilch.",
+      "example": "„Einen Cappuccino mit Hafermilch, bitte“, sagt er freundlich."
+    },
+    {
+      "id": "auspacken",
+      "lemma": "auspacken",
+      "word": "auspacken (packt ... aus)",
+      "audioText": "auspacken",
+      "translation": "to unpack, take out",
+      "pos": "verb-sep",
+      "posLabel": "sep. verb",
+      "note": "Separable prefix aus- moves to the end of a main clause: Er packt sein Notizbuch aus.",
+      "example": "Er setzt sich ans Fenster und packt sein Notizbuch aus."
+    },
+    {
+      "id": "notizbuch",
+      "lemma": "das Notizbuch",
+      "word": "das Notizbuch (Pl. Notizbücher)",
+      "audioText": "das Notizbuch",
+      "translation": "notebook",
+      "pos": "noun-n",
+      "posLabel": "das · noun",
+      "note": "die Notiz + das Buch -> neuter das Notizbuch.",
+      "example": "Er setzt sich ans Fenster und packt sein Notizbuch aus."
+    },
+    {
+      "id": "verspaetung",
+      "lemma": "die Verspätung",
+      "word": "die Verspätung (Verspätung haben)",
+      "audioText": "die Verspätung",
+      "translation": "delay (to be delayed)",
+      "pos": "noun-f",
+      "posLabel": "die · noun",
+      "note": "All German nouns ending in -ung are feminine (die). Used with haben: Der Zug hat Verspätung.",
+      "example": "„Entschuldigung! Mein Zug hatte zehn Minuten Verspätung.“"
+    },
+    {
+      "id": "macht_nichts",
+      "lemma": "Das macht nichts",
+      "word": "Das macht nichts!",
+      "audioText": "Das macht nichts!",
+      "translation": "No worries! / It doesn't matter!",
+      "pos": "phrase",
+      "posLabel": "phrase",
+      "note": "Essential everyday response to an apology in German.",
+      "example": "„Das macht nichts, Nina! Ich habe erst vor fünf Minuten bestellt.“"
+    },
+    {
+      "id": "aufmachen",
+      "lemma": "aufmachen",
+      "word": "aufmachen (macht ... auf)",
+      "audioText": "aufmachen",
+      "translation": "to open",
+      "pos": "verb-sep",
+      "posLabel": "sep. verb",
+      "note": "Separable verb (synonym of öffnen). Perfekt: hat aufgemacht.",
+      "example": "Nina macht ihre Tasche auf und holt zwei Konzertkarten heraus."
+    },
+    {
+      "id": "konzertkarte",
+      "lemma": "die Konzertkarte",
+      "word": "die Konzertkarte (Pl. -n)",
+      "audioText": "die Konzertkarte",
+      "translation": "concert ticket",
+      "pos": "noun-f",
+      "posLabel": "die · noun",
+      "note": "das Konzert + die Karte -> feminine die Konzertkarte.",
+      "example": "Nina macht ihre Tasche auf und holt zwei Konzertkarten heraus."
+    },
+    {
+      "id": "zahlen",
+      "lemma": "zahlen",
+      "word": "zahlen (zusammen oder getrennt?)",
+      "audioText": "zahlen",
+      "translation": "to pay",
+      "pos": "verb",
+      "posLabel": "verb",
+      "note": "At German cafés/restaurants, waiters almost always ask: Zusammen oder getrennt? (Together or separately?).",
+      "example": "Später wollen sie zahlen und gemeinsam zum Bahnhof gehen."
+    },
+    {
+      "id": "bahnhof",
+      "lemma": "der Bahnhof",
+      "word": "der Bahnhof (Pl. Bahnhöfe)",
+      "audioText": "der Bahnhof",
+      "translation": "train station",
+      "pos": "noun-m",
+      "posLabel": "der · noun",
+      "note": "zum Bahnhof = zu dem Bahnhof (to the station, Dativ).",
+      "example": "Später wollen sie zahlen und gemeinsam zum Bahnhof gehen."
+    }
+  ],
+  "reader": [
+    {
+      "pageLabel": "Part 1 · A Quiet Saturday Morning",
+      "paragraphs": [
+        {
+          "text": "Am Samstagmorgen ist es noch früh und die Sonne scheint. Lukas geht in sein kleines {{stammcafe|Stammcafé}} an der Ecke. Drinnen ist es warm und sehr {{gemuetlich|gemütlich}}.",
+          "translation": "On Saturday morning it is still early and the sun is shining. Lukas goes to his small regular café on the corner. Inside it is warm and very cozy."
+        },
+        {
+          "text": "Der Kellner lächelt und fragt: „Guten Morgen! Was möchten Sie heute {{bestellen|bestellen}}?“\n„Einen Cappuccino mit {{hafermilch|Hafermilch}} und ein Stück Apfelkuchen, bitte“, antwortet Lukas.\nEr setzt sich ans Fenster und {{auspacken|packt}} sein {{notizbuch|Notizbuch}} {{auspacken|aus}}.",
+          "translation": "The waiter smiles and asks: \"Good morning! What would you like to order today?\"\n\"A cappuccino with oat milk and a slice of apple cake, please,\" Lukas replies.\nHe sits down by the window and takes out his notebook."
+        }
+      ]
+    },
+    {
+      "pageLabel": "Part 2 · A Delayed Train and a Surprise",
+      "paragraphs": [
+        {
+          "text": "Plötzlich kommt seine Freundin Nina herein. Sie sieht ein bisschen müde aus.\n„Entschuldigung! Mein Zug hatte zehn Minuten {{verspaetung|Verspätung}}“, sagt sie.\n„{{macht_nichts|Das macht nichts}}, Nina! Ich habe erst vor fünf Minuten bestellt.“",
+          "translation": "Suddenly his friend Nina walks in. She looks a little tired.\n\"Sorry! My train was ten minutes late,\" she says.\n\"No worries, Nina! I only ordered five minutes ago.\""
+        },
+        {
+          "text": "Nina lacht, {{aufmachen|macht}} ihre Tasche {{aufmachen|auf}} und zeigt ihm zwei {{konzertkarte|Konzertkarten}} für heute Abend. Lukas ist begeistert. Später wollen sie {{zahlen|zahlen}} und zusammen zum {{bahnhof|Bahnhof}} gehen.",
+          "translation": "Nina laughs, opens her bag, and shows him two concert tickets for tonight. Lukas is thrilled. Later they plan to pay and walk to the train station together."
+        }
+      ]
+    }
+  ],
+  "matchingRounds": [
+    {
+      "title": "Round 1 · At the Café",
+      "pairs": [
+        { "target": "das Stammcafé", "native": "regular café" },
+        { "target": "gemütlich", "native": "cozy" },
+        { "target": "bestellen", "native": "to order" },
+        { "target": "die Hafermilch", "native": "oat milk" },
+        { "target": "auspacken", "native": "to unpack / take out" },
+        { "target": "das Notizbuch", "native": "notebook" }
+      ]
+    },
+    {
+      "title": "Round 2 · Meeting Nina",
+      "pairs": [
+        { "target": "die Verspätung", "native": "delay" },
+        { "target": "Das macht nichts!", "native": "No worries!" },
+        { "target": "aufmachen", "native": "to open" },
+        { "target": "die Konzertkarte", "native": "concert ticket" },
+        { "target": "zahlen", "native": "to pay" },
+        { "target": "der Bahnhof", "native": "train station" }
+      ]
+    }
+  ],
+  "gapFill": [
+    {
+      "id": "g1",
+      "parts": ["Drinnen ist es warm und sehr ", "."],
+      "answers": ["gemütlich"],
+      "hint": "Adjective meaning 'cozy' (with umlaut ü).",
+      "explanation": "gemütlich describes a warm, cozy atmosphere."
+    },
+    {
+      "id": "g2",
+      "parts": ["Er ", " sein Notizbuch ", "."],
+      "answers": ["packt", "aus"],
+      "hint": "Separable verb auspacken in 3rd-person singular (er).",
+      "explanation": "With separable verbs like auspacken, the prefix aus- moves to the end: Er packt ... aus."
+    },
+    {
+      "id": "g3",
+      "parts": ["Mein Zug hatte zehn Minuten ", "."],
+      "answers": ["Verspätung"],
+      "hint": "Feminine noun meaning 'delay' (capitalized!).",
+      "explanation": "German uses Verspätung haben: Der Zug hat/hatte Verspätung."
+    },
+    {
+      "id": "g4",
+      "parts": ["Das ", " nichts, Nina!"],
+      "answers": ["macht"],
+      "hint": "Fixed phrase meaning 'No worries!'",
+      "explanation": "Das macht nichts! literally means 'That makes nothing' = No worries."
+    },
+    {
+      "id": "g5",
+      "parts": ["Nina ", " ihre Tasche ", " und zeigt zwei Konzertkarten."],
+      "answers": ["macht", "auf"],
+      "hint": "Separable verb aufmachen (to open).",
+      "explanation": "aufmachen splits into macht ... auf in a main clause."
+    },
+    {
+      "id": "g6",
+      "parts": ["Später wollen sie ", " und zum Bahnhof gehen."],
+      "answers": ["zahlen"],
+      "hint": "Infinitive verb meaning 'to pay'.",
+      "explanation": "After modal verbs like wollen, the main verb stays in the infinitive: wollen zahlen."
+    }
+  ],
+  "sentenceBuilder": [
+    {
+      "id": "sb1",
+      "translation": "He takes out his notebook.",
+      "tokens": ["Er", "packt", "sein", "Notizbuch", "aus."],
+      "grammar": "The separable prefix aus- goes to the very end of the clause."
+    },
+    {
+      "id": "sb2",
+      "translation": "What would you like to order today?",
+      "tokens": ["Was", "möchten", "Sie", "heute", "bestellen?"],
+      "grammar": "With modal verb möchten in position 2, the infinitive (bestellen) moves to the end."
+    },
+    {
+      "id": "sb3",
+      "translation": "My train was ten minutes late.",
+      "tokens": ["Mein", "Zug", "hatte", "zehn", "Minuten", "Verspätung."],
+      "grammar": "Verb in position 2 (hatte), followed by duration + Verspätung."
+    },
+    {
+      "id": "sb4",
+      "translation": "Nina opens her bag.",
+      "tokens": ["Nina", "macht", "ihre", "Tasche", "auf."],
+      "grammar": "Separable verb aufmachen puts auf at the end."
+    },
+    {
+      "id": "sb5",
+      "translation": "Later they want to go to the train station together.",
+      "tokens": ["Später", "wollen", "sie", "zusammen", "zum", "Bahnhof", "gehen."],
+      "grammar": "When Später is in position 1, the verb (wollen) stays in position 2 before the subject (sie)."
+    }
+  ],
+  "sortingModes": [
+    {
+      "id": "articles",
+      "title": "Articles: der / die / das",
+      "desc": "Sort each noun from the café story into its grammatical gender. Tip: compound nouns always take the gender of their last part.",
+      "buckets": [
+        { "key": "der", "label": "der", "sub": "masculine", "cls": "bucket-blue" },
+        { "key": "die", "label": "die", "sub": "feminine", "cls": "bucket-pink" },
+        { "key": "das", "label": "das", "sub": "neuter", "cls": "bucket-green" }
+      ],
+      "items": [
+        { "word": "Bahnhof", "audioText": "der Bahnhof", "translation": "train station", "answer": "der", "tip": "der Hof -> der Bahnhof." },
+        { "word": "Verspätung", "audioText": "die Verspätung", "translation": "delay", "answer": "die", "tip": "Every noun ending in -ung is feminine (die)." },
+        { "word": "Notizbuch", "audioText": "das Notizbuch", "translation": "notebook", "answer": "das", "tip": "das Buch -> das Notizbuch." },
+        { "word": "Hafermilch", "audioText": "die Hafermilch", "translation": "oat milk", "answer": "die", "tip": "die Milch -> die Hafermilch." },
+        { "word": "Kaffee", "audioText": "der Kaffee", "translation": "coffee", "answer": "der", "tip": "Most hot/alcoholic drinks (except das Bier) are masculine: der Kaffee, der Tee." },
+        { "word": "Stammcafé", "audioText": "das Stammcafé", "translation": "regular café", "answer": "das", "tip": "das Café -> das Stammcafé." },
+        { "word": "Konzertkarte", "audioText": "die Konzertkarte", "translation": "concert ticket", "answer": "die", "tip": "die Karte -> die Konzertkarte." },
+        { "word": "Zug", "audioText": "der Zug", "translation": "train", "answer": "der", "tip": "der Zug (mein Zug hatte Verspätung)." }
+      ]
+    },
+    {
+      "id": "prefixes",
+      "title": "Separable vs. Regular Verbs",
+      "desc": "Decide whether the verb splits its prefix in the present tense (separable) or stays in one piece.",
+      "buckets": [
+        { "key": "sep", "label": "Separable", "sub": "prefix moves to end", "cls": "bucket-purple" },
+        { "key": "reg", "label": "Non-separable", "sub": "stays together", "cls": "bucket-amber" }
+      ],
+      "items": [
+        { "word": "auspacken", "audioText": "auspacken", "translation": "to unpack", "answer": "sep", "tip": "aus- is separable: Er packt sein Buch aus." },
+        { "word": "bestellen", "audioText": "bestellen", "translation": "to order", "answer": "reg", "tip": "be- is an inseparable prefix: Ich bestelle Kaffee." },
+        { "word": "aufmachen", "audioText": "aufmachen", "translation": "to open", "answer": "sep", "tip": "auf- is separable: Sie macht die Tasche auf." },
+        { "word": "zahlen", "audioText": "zahlen", "translation": "to pay", "answer": "reg", "tip": "Simple verb without a prefix: Wir zahlen." },
+        { "word": "herauskommen", "audioText": "herauskommen", "translation": "to come out", "answer": "sep", "tip": "heraus- is separable." },
+        { "word": "lächeln", "audioText": "lächeln", "translation": "to smile", "answer": "reg", "tip": "Simple verb: Der Kellner lächelt." }
+      ]
+    }
+  ],
+  "readingCheck": {
+    "tfLabels": [
+      { "key": "richtig", "label": "✓ Richtig (True)" },
+      { "key": "falsch", "label": "✕ Falsch (False)" },
+      { "key": "nicht", "label": "? Steht nicht im Text (Not Mentioned)" }
+    ],
+    "tfng": [
+      {
+        "id": "tf1",
+        "statement": "Lukas bestellt einen Cappuccino mit Hafermilch.",
+        "answer": "richtig",
+        "quote": "„Einen Cappuccino mit Hafermilch und ein Stück Apfelkuchen, bitte“, antwortet Lukas.",
+        "explain": "He explicitly orders a cappuccino with oat milk (Richtig)."
+      },
+      {
+        "id": "tf2",
+        "statement": "Nina kommt zu spät, weil ihr Bus Verspätung hatte.",
+        "answer": "falsch",
+        "quote": "„Entschuldigung! Mein Zug hatte zehn Minuten Verspätung“, sagt sie.",
+        "explain": "It was her train (Zug), not a bus (Falsch)."
+      },
+      {
+        "id": "tf3",
+        "statement": "Das Konzert findet im Olympiastadion statt.",
+        "answer": "nicht",
+        "quote": "„...zeigt ihm zwei Konzertkarten für heute Abend.“",
+        "explain": "The concert venue is never mentioned in the text (Steht nicht im Text)."
+      },
+      {
+        "id": "tf4",
+        "statement": "Lukas ist wütend, weil Nina zu spät kommt.",
+        "answer": "falsch",
+        "quote": "„Das macht nichts, Nina! Ich habe erst vor fünf Minuten bestellt.“",
+        "explain": "He is completely relaxed and tells her not to worry (Falsch)."
+      }
+    ],
+    "mcq": [
+      {
+        "id": "mc1",
+        "question": "Wo sitzt Lukas im Café?",
+        "options": ["Draußen vor der Tür", "Am Fenster", "An der Bar"],
+        "correct": 1,
+        "explain": "The text says: \"Er setzt sich ans Fenster\" (He sits by the window)."
+      },
+      {
+        "id": "mc2",
+        "question": "Was zeigt Nina ihrem Freund Lukas?",
+        "options": ["Ein neues Notizbuch", "Zwei Konzertkarten für heute Abend", "Einen Brief aus München"],
+        "correct": 1,
+        "explain": "She opens her bag and shows him two concert tickets for tonight."
+      },
+      {
+        "id": "mc3",
+        "question": "Wohin gehen Lukas und Nina nach dem Café?",
+        "options": ["Zum Bahnhof", "Ins Museum", "Nach Hause"],
+        "correct": 0,
+        "explain": "They plan to pay and walk to the train station together (zum Bahnhof)."
+      }
+    ]
+  },
+  "listening": [
+    {
+      "id": "l1",
+      "type": "choice",
+      "audio": "Einen Cappuccino mit Hafermilch und ein Stück Apfelkuchen, bitte.",
+      "gender": "male",
+      "question": "What does the speaker order?",
+      "options": [
+        "A cappuccino with oat milk and a slice of apple cake.",
+        "Black tea and a cheese sandwich.",
+        "Two espressos and a glass of water."
+      ],
+      "correct": 0,
+      "explain": "Hafermilch = oat milk; ein Stück Apfelkuchen = a slice of apple cake."
+    },
+    {
+      "id": "l2",
+      "type": "choice",
+      "audio": "Entschuldigung! Mein Zug hatte zehn Minuten Verspätung.",
+      "gender": "female",
+      "question": "Why is Nina apologizing?",
+      "options": [
+        "She forgot the concert tickets at home.",
+        "Her train was ten minutes delayed.",
+        "She spilled her coffee."
+      ],
+      "correct": 1,
+      "explain": "Mein Zug hatte zehn Minuten Verspätung = My train was ten minutes late."
+    },
+    {
+      "id": "l3",
+      "type": "dictation",
+      "audio": "Drinnen ist es warm und sehr gemütlich.",
+      "gender": "male",
+      "prompt": "Listen and fill in the missing word:",
+      "template": "Drinnen ist es warm und sehr ___.",
+      "answer": "gemütlich",
+      "hint": "Cozy (with umlaut ü)."
+    },
+    {
+      "id": "l4",
+      "type": "dictation",
+      "audio": "Das macht nichts!",
+      "gender": "male",
+      "prompt": "Type the short German phrase you heard:",
+      "template": "___",
+      "answer": "Das macht nichts",
+      "hint": "Everyday phrase for 'No worries!' (3 words)."
+    }
+  ],
+  "dialogues": [
+    {
+      "id": "d1",
+      "title": "Scene 1 · Ordering at the Café",
+      "subtitle": "You play Lukas. Respond naturally to the waiter and Nina.",
+      "turns": [
+        { "speaker": "Waiter", "side": "left", "gender": "male", "text": "Guten Morgen! Was möchten Sie heute bestellen?" },
+        {
+          "speaker": "Lukas (You)",
+          "side": "right",
+          "gender": "male",
+          "hint": "Order a cappuccino with oat milk, please.",
+          "options": [
+            { "text": "Einen Cappuccino mit Hafermilch, bitte.", "ok": true, "note": "Natural and polite — Cappuccino takes Akkusativ masculine (einen)." },
+            { "text": "Ein Cappuccino mit Hafermilch, bitte.", "ok": false, "note": "der Cappuccino is masculine, so after (ich möchte) it needs Akkusativ: einen." },
+            { "text": "Mein Zug hatte Verspätung.", "ok": false, "note": "The waiter is asking what you'd like to order." }
+          ]
+        },
+        { "speaker": "Nina", "side": "left", "gender": "female", "text": "Entschuldigung! Mein Zug hatte zehn Minuten Verspätung." },
+        {
+          "speaker": "Lukas (You)",
+          "side": "right",
+          "gender": "male",
+          "hint": "Reassure Nina that it's no problem at all.",
+          "options": [
+            { "text": "Das macht nichts, Nina! Ich habe erst vor fünf Minuten bestellt.", "ok": true, "note": "Perfect! 'Das macht nichts' is the most natural German response." },
+            { "text": "Das macht nicht, Nina!", "ok": false, "note": "Use nichts ('nothing'), not nicht ('not'), in this idiom." },
+            { "text": "Wir wollen zusammen zahlen.", "ok": false, "note": "She just arrived — reassure her first!" }
+          ]
+        }
+      ]
+    }
+  ],
+  "spotMistake": [
+    {
+      "id": "sm1",
+      "translation": "He takes out his notebook.",
+      "words": ["Er", "auspackt", "sein", "Notizbuch."],
+      "errorIndex": 1,
+      "options": [
+        { "label": "packt ... aus", "ok": true },
+        { "label": "packen ... aus", "ok": false },
+        { "label": "auspacken", "ok": false }
+      ],
+      "corrected": "Er packt sein Notizbuch aus.",
+      "explain": "auspacken is separable: the prefix aus- moves to the end of the clause."
+    },
+    {
+      "id": "sm2",
+      "translation": "My train was ten minutes late.",
+      "words": ["Mein", "Zug", "war", "zehn", "Minuten", "Verspätung."],
+      "errorIndex": 2,
+      "options": [
+        { "label": "hatte", "ok": true },
+        { "label": "bin", "ok": false },
+        { "label": "machte", "ok": false }
+      ],
+      "corrected": "Mein Zug hatte zehn Minuten Verspätung.",
+      "explain": "In German you 'have' a delay (Verspätung haben), not 'be' a delay."
+    },
+    {
+      "id": "sm3",
+      "translation": "Later they want to go to the station.",
+      "words": ["Später", "sie", "wollen", "zum", "Bahnhof", "gehen."],
+      "errorIndex": 1,
+      "options": [
+        { "label": "swap to 'wollen sie'", "ok": true },
+        { "label": "replace 'sie' with 'ihr'", "ok": false },
+        { "label": "remove 'Später'", "ok": false }
+      ],
+      "corrected": "Später wollen sie zum Bahnhof gehen.",
+      "explain": "German follows V2 (verb-second) word order: when Später is first, the conjugated verb (wollen) must come second."
+    },
+    {
+      "id": "sm4",
+      "translation": "Nina opens her bag.",
+      "words": ["Nina", "aufmacht", "ihre", "Tasche."],
+      "errorIndex": 1,
+      "options": [
+        { "label": "macht ... auf", "ok": true },
+        { "label": "gemacht ... auf", "ok": false },
+        { "label": "machen ... auf", "ok": false }
+      ],
+      "corrected": "Nina macht ihre Tasche auf.",
+      "explain": "aufmachen is separable, so auf moves to the end."
+    }
+  ]
+}

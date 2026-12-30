@@ -1,0 +1,23 @@
+# OS & Editor
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+.vscode/
+
+# Python & Environments
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.uv-cache/
+
+# Personal generated lessons & vocabulary bank (each learner starts clean)
+lessons/*
+!lessons/.gitkeep
+vocab/*
+!vocab/.gitkeep
+
+# Audio synthesis caches & large standalone exports
+**/audio/.audio-cache.json
+**/*-standalone.html
