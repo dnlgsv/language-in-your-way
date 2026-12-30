@@ -72,7 +72,7 @@
     }
 
     * { box-sizing: border-box; }
-    html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); font-family: var(--font); line-height: 1.55; -webkit-font-smoothing: antialiased; }
+    html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); font-family: var(--font); line-height: 1.55; -webkit-font-smoothing: antialiased; overflow-x: clip; }
     button, input, select { font-family: inherit; }
 
     /* Top Header */
@@ -81,7 +81,7 @@
       background: var(--surface);
       border-bottom: 1px solid var(--border);
       padding: 12px 20px;
-      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+      display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
       box-shadow: var(--shadow);
     }
     .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
@@ -161,7 +161,7 @@
     /* Main Panel */
     .main-card {
       background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
-      padding: 28px; box-shadow: var(--shadow); min-height: 540px;
+      padding: 28px; box-shadow: var(--shadow); min-height: 540px; min-width: 0; max-width: 100%;
     }
     .section-header {
       display: flex; align-items: flex-start; justify-content: space-between; gap: 16px;
@@ -186,51 +186,97 @@
     .btn-ghost { border-color: transparent; background: transparent; }
     .btn-sm { padding: 6px 11px; font-size: 12.5px; border-radius: 8px; }
 
-    /* Inline Audio Player (Play/Pause + Seek Slider + Time + Per-Clip Speed) */
+    /* Inline Audio Player (Play/Pause + Custom Scrubber + Time + Speed + Voice Switch) */
     .audio-player {
       display: inline-flex; align-items: center; gap: 8px;
+      height: 36px; padding: 0 6px 0 5px;
       background: var(--surface); color: var(--text);
       border: 1px solid var(--border); border-radius: 10px;
-      padding: 5px 10px; max-width: 100%; min-width: 240px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+      max-width: 100%; min-width: 0;
       transition: border-color 0.15s ease, box-shadow 0.15s ease;
     }
+    .audio-player:hover { border-color: color-mix(in srgb, var(--primary) 35%, var(--border)); }
     .audio-player.is-playing {
       border-color: var(--primary);
-      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.14);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
     }
     .audio-player.full { display: flex; width: 100%; }
-    .audio-player.compact { min-width: 210px; padding: 4px 8px; gap: 6px; }
+    .audio-player.compact { height: 32px; min-width: 0; padding: 0 5px 0 4px; gap: 6px; border-radius: 9px; }
     .ap-play {
-      width: 30px; height: 30px; border-radius: 999px; flex-shrink: 0;
+      width: 26px; height: 26px; border-radius: 999px; flex-shrink: 0;
       border: none; background: var(--primary); color: #fff;
-      display: inline-grid; place-items: center; font-size: 12px;
+      display: inline-flex; align-items: center; justify-content: center;
       cursor: pointer; transition: transform 0.12s ease, background 0.15s ease;
       padding: 0; line-height: 1;
     }
-    .ap-play:hover { background: var(--primary-hover); transform: scale(1.05); }
-    .audio-player.compact .ap-play { width: 26px; height: 26px; font-size: 11px; }
+    .ap-play:hover { background: var(--primary-hover); transform: scale(1.06); }
+    .ap-play:active { transform: scale(0.96); }
+    .ap-play svg { display: block; }
+    .audio-player.compact .ap-play { width: 24px; height: 24px; }
     .ap-seek {
-      flex: 1; min-width: 72px; height: 5px; margin: 0;
-      accent-color: var(--primary); cursor: pointer;
+      -webkit-appearance: none; appearance: none;
+      flex: 1 1 88px; min-width: 44px; width: 100%; height: 4px; margin: 0;
+      border-radius: 999px; cursor: pointer; outline: none;
+      background: linear-gradient(to right, var(--primary) var(--ap-pct, 0%), var(--border) var(--ap-pct, 0%));
     }
-    .ap-seek:disabled { opacity: 0.4; cursor: not-allowed; }
+    .audio-player.compact .ap-seek { flex: 1 1 48px; min-width: 28px; }
+    .ap-seek::-webkit-slider-thumb {
+      -webkit-appearance: none; appearance: none;
+      width: 12px; height: 12px; border-radius: 999px;
+      background: var(--primary); border: 2px solid var(--surface);
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.25);
+      transition: transform 0.12s ease;
+    }
+    .ap-seek:hover::-webkit-slider-thumb { transform: scale(1.2); }
+    .ap-seek::-moz-range-thumb {
+      width: 12px; height: 12px; border-radius: 999px;
+      background: var(--primary); border: 2px solid var(--surface);
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.25);
+      transition: transform 0.12s ease;
+    }
+    .ap-seek:disabled { opacity: 0.35; cursor: not-allowed; }
     .ap-time {
-      font-size: 11.5px; font-variant-numeric: tabular-nums;
+      font-size: 11.5px; font-weight: 500; font-variant-numeric: tabular-nums;
       color: var(--text-muted); white-space: nowrap; flex-shrink: 0;
-      min-width: 66px; text-align: center;
+      min-width: 0; letter-spacing: -0.01em;
     }
-    .audio-player.compact .ap-time { font-size: 11px; min-width: 58px; }
+    .audio-player.compact .ap-time { font-size: 10.5px; }
+    .ap-sep {
+      width: 1px; height: 16px; background: var(--border); flex-shrink: 0;
+    }
+    .ap-speed-wrap {
+      position: relative; display: inline-flex; align-items: center; flex-shrink: 0;
+    }
     .ap-speed {
-      border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
-      border-radius: 7px; padding: 3px 5px; font-size: 11.5px; font-weight: 700;
-      cursor: pointer; flex-shrink: 0; outline: none;
+      -webkit-appearance: none; appearance: none;
+      border: none; background: transparent; color: var(--text-muted);
+      border-radius: 6px; padding: 3px 16px 3px 6px; font-size: 11.5px; font-weight: 600;
+      font-variant-numeric: tabular-nums; cursor: pointer; outline: none;
+      transition: background 0.14s ease, color 0.14s ease;
     }
-    .ap-speed:hover, .ap-speed:focus { border-color: var(--primary); }
+    .ap-speed:hover, .ap-speed:focus { background: var(--surface-2); color: var(--text); }
+    .ap-speed-chev {
+      position: absolute; right: 4px; pointer-events: none; color: var(--text-muted);
+      display: inline-flex; align-items: center;
+    }
     .ap-revoice {
-      border: 1px solid var(--border); background: var(--surface-2); color: var(--text-muted);
-      border-radius: 7px; padding: 3px 6px; font-size: 11.5px; cursor: pointer; flex-shrink: 0;
+      width: 26px; height: 26px; border: none; background: transparent; color: var(--text-muted);
+      border-radius: 7px; padding: 0; cursor: pointer; flex-shrink: 0;
+      display: inline-flex; align-items: center; justify-content: center;
+      transition: background 0.14s ease, color 0.14s ease;
     }
-    .ap-revoice:hover { border-color: var(--primary); color: var(--primary); background: var(--primary-soft); }
+    .audio-player.compact .ap-revoice { width: 24px; height: 24px; }
+    .ap-revoice:hover { color: var(--primary); background: var(--primary-soft); }
+    .btn-tr {
+      height: 36px; padding: 0 12px; font-size: 13px; border-radius: 10px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04); gap: 6px; color: var(--text-muted);
+    }
+    .btn-tr:hover:not(:disabled) { color: var(--text); }
+    .btn-tr.active {
+      background: var(--primary-soft); color: var(--primary);
+      border-color: color-mix(in srgb, var(--primary) 35%, transparent);
+    }
     .audio-dock {
       margin-top: 14px; padding: 10px 14px; border-radius: 12px;
       background: var(--bg); border: 1px solid var(--border);
@@ -254,10 +300,11 @@
     .feedback.warn { background: var(--warn-soft); border-color: rgba(217, 119, 6, 0.3); color: var(--text); }
 
     /* ================= 1. READER ================= */
-    .reader-layout { display: grid; grid-template-columns: minmax(0, 1fr) 290px; gap: 22px; align-items: start; }
+    .reader-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(240px, 285px); gap: 20px; align-items: start; }
+    .reader-layout > * { min-width: 0; }
     .book-page {
       background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius);
-      padding: 22px 24px; margin-bottom: 16px;
+      padding: 22px 24px; margin-bottom: 16px; min-width: 0;
     }
     .page-tag {
       font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em;
@@ -291,11 +338,21 @@
     .word-plain:hover { background: var(--surface-2); }
     .sel-popover {
       position: fixed; z-index: 90; width: 320px; max-width: calc(100vw - 24px);
+      max-height: calc(100vh - 24px); overflow-y: auto; overscroll-behavior: contain;
       background: var(--surface); color: var(--text);
-      border: 1.5px solid var(--primary); border-radius: 14px;
-      padding: 14px; box-shadow: var(--shadow-lg); display: none;
+      border: 1px solid var(--border); border-radius: 14px;
+      padding: 15px; box-shadow: 0 18px 44px rgba(15, 23, 42, 0.16), 0 2px 8px rgba(15, 23, 42, 0.06);
+      display: none;
     }
     .sel-popover.open { display: block; }
+    .app-toast {
+      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(16px);
+      z-index: 120; background: var(--text); color: var(--surface);
+      padding: 9px 16px; border-radius: 10px; font-size: 13px; font-weight: 600;
+      box-shadow: var(--shadow-lg); opacity: 0; pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease; max-width: calc(100vw - 32px);
+    }
+    .app-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
     .sel-pop-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 6px; }
     .sel-pop-phrase { font-weight: 800; font-size: 15.5px; line-height: 1.25; }
     .sel-pop-gloss { font-size: 13.5px; color: var(--primary); font-weight: 600; margin-bottom: 8px; }
@@ -314,7 +371,7 @@
     .vocab-inspector {
       position: sticky; top: 96px;
       background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius);
-      padding: 18px;
+      padding: 16px; min-width: 0; max-width: 100%; overflow-wrap: break-word;
     }
     .pos-pill {
       display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 700;
@@ -534,19 +591,27 @@
     .stat-label { font-size: 13px; color: var(--text-muted); margin-top: 2px; }
 
     /* Responsive */
-    @media (max-width: 960px) {
+    @media (max-width: 1220px) {
+      .app-shell { grid-template-columns: 224px minmax(0, 1fr); gap: 16px; padding: 14px 16px 24px; }
+      .main-card { padding: 20px; }
+      .reader-layout { grid-template-columns: minmax(0, 1fr) 252px; gap: 16px; }
+    }
+    @media (max-width: 1060px) {
       .app-shell { grid-template-columns: 1fr; padding: 14px; }
       .sidebar {
         position: static; max-height: none; display: flex; gap: 6px; overflow-x: auto; padding: 8px;
       }
       .sidebar-section-label { display: none; }
       .nav-item { width: auto; flex-shrink: 0; margin-bottom: 0; }
-      .reader-layout { grid-template-columns: 1fr; }
-      .vocab-inspector { position: static; }
       .topbar-progress { display: none; }
     }
+    @media (max-width: 780px) {
+      .reader-layout { grid-template-columns: 1fr; }
+      .vocab-inspector { position: static; }
+    }
     @media (max-width: 640px) {
-      .main-card { padding: 18px; }
+      .main-card { padding: 16px; }
+      .book-page { padding: 16px; }
       .match-grid { grid-template-columns: 1fr; }
       .brand-sub { display: none; }
     }
@@ -589,6 +654,7 @@
     <main class="main-card" id="mainView"></main>
   </div>
   <div class="sel-popover" id="selPopover"></div>
+  <div class="app-toast" id="appToast" role="status" aria-live="polite"></div>
 
   <script>
   /* ==========================================================================
@@ -646,6 +712,7 @@
       correctCount: 0,
       attemptCount: 0,
       customWords: [],
+      clipVoiceConfig: {},
       reader: { clickedVocab: [], showAllTr: false, selectedVocabId: (LESSON_DATA.vocab[0] && LESSON_DATA.vocab[0].id) || null },
       flashcards: { known: [], review: [], filter: "all", idx: 0, flipped: false },
       matching: { round: 0, matchedRounds: [] },
@@ -665,6 +732,8 @@
   function freshUiState() {
     return {
       clipRates: {},
+      clipVoices: {},
+      optionOrders: {},
       lastPlayed: null,
       matchLeft: null,
       matchRight: null,
@@ -910,6 +979,12 @@
   }
 
   /* ===================== AUDIO PLAYER (PER-CLIP SPEED + SEEK SLIDER) ===================== */
+  const ICON_PLAY = `<svg width="11" height="11" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" style="margin-left:1.5px;"><path d="M4 2.8a.9.9 0 0 1 1.38-.76l8.2 5.2a.9.9 0 0 1 0 1.52l-8.2 5.2A.9.9 0 0 1 4 13.2V2.8z"/></svg>`;
+  const ICON_PAUSE = `<svg width="11" height="11" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><rect x="3.2" y="2.5" width="3.4" height="11" rx="1"/><rect x="9.4" y="2.5" width="3.4" height="11" rx="1"/></svg>`;
+  const ICON_VOICE = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 10v3"/><path d="M6 6v11"/><path d="M10 3v18"/><path d="M14 8v7"/><path d="M18 5v13"/><path d="M22 10v3"/></svg>`;
+  const ICON_CHEVRON = `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>`;
+  const ICON_TRANSLATE = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/></svg>`;
+
   const SPEED_OPTIONS = [0.5, 0.75, 0.85, 1.0, 1.25, 1.5];
   let activePlayer = null;
   let cachedVoices = [];
@@ -941,7 +1016,7 @@
         if (activePlayer.el) {
           activePlayer.el.classList.remove("is-playing");
           const btn = activePlayer.el.querySelector(".ap-play");
-          if (btn) btn.textContent = "▶";
+          if (btn) btn.innerHTML = ICON_PLAY;
         }
       } catch (e) {}
       activePlayer = null;
@@ -951,21 +1026,81 @@
     }
   }
 
+  let toastTimer = null;
+  function showToast(msg, ms = 3600) {
+    const el = document.getElementById("appToast");
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove("show"), ms);
+  }
+
+  function getDefaultVoiceConfig() {
+    const eng = (AUDIO_META && AUDIO_META.engine) || "piper";
+    const voice = (AUDIO_META && AUDIO_META.voice) || "";
+    if (eng === "qwen") {
+      const lower = voice.toLowerCase();
+      const size = lower.includes("voicedesign")
+        ? "1.7b-design"
+        : lower.includes("1.7b")
+          ? "1.7b"
+          : "0.6b";
+      const m = voice.match(/\(([^/)]+)/);
+      const spk = (m && serverCaps.qwenSpeakers.includes(m[1])) ? m[1] : "Ryan";
+      return {
+        engineValue: `qwen:${size}`,
+        qwenSpeaker: spk,
+        qwenInstruct: "Warm native studio narrator, clear pronunciation",
+        piperVoice: "",
+        label: voice || `Qwen3-TTS ${size}`
+      };
+    }
+    if (eng === "chatterbox") {
+      return {
+        engineValue: "chatterbox:",
+        qwenSpeaker: "Ryan",
+        qwenInstruct: "Warm native studio narrator, clear pronunciation",
+        piperVoice: "",
+        label: voice || "Chatterbox Multilingual"
+      };
+    }
+    return {
+      engineValue: "piper:",
+      qwenSpeaker: "Ryan",
+      qwenInstruct: "Warm native studio narrator, clear pronunciation",
+      piperVoice: voice,
+      label: voice || "Piper TTS"
+    };
+  }
+
+  function getClipVoiceConfig(clipId) {
+    return (state.clipVoiceConfig && state.clipVoiceConfig[clipId]) || getDefaultVoiceConfig();
+  }
+
   function renderAudioPlayer(clipId, fallbackText, opts = {}) {
     const rate = getClipRate(clipId);
     const hasFile = Boolean(clipId && AUDIO_MAP[clipId]);
     const cls = ["audio-player", opts.full ? "full" : "", opts.compact ? "compact" : ""].filter(Boolean).join(" ");
     const stopProp = opts.stopProp ? ' onclick="event.stopPropagation()"' : "";
     const showRevoice = autoSyncOnline && serverCaps.ttsAvailable && Boolean(clipId);
+    const curVoice = clipId ? getClipVoiceConfig(clipId).label : "";
+    const voiceTitle = curVoice
+      ? `Switch TTS voice / model (current: ${curVoice})`
+      : "Switch TTS voice / model";
     return `
       <div class="${cls}" data-ap-clip="${escapeHtml(clipId || "")}" data-ap-fallback="${escapeHtml(fallbackText || "")}"${stopProp}>
-        <button type="button" class="ap-play" title="Play / Pause" aria-label="Play or pause">▶</button>
+        <button type="button" class="ap-play" title="Play / Pause" aria-label="Play or pause">${ICON_PLAY}</button>
         <input type="range" class="ap-seek" min="0" max="1000" value="0" step="1" ${hasFile ? "" : 'disabled title="Scrubbing requires generated audio files"'} aria-label="Seek audio" />
         <span class="ap-time">${hasFile ? "0:00 / --:--" : "TTS"}</span>
-        <select class="ap-speed" title="Playback speed" aria-label="Playback speed">
-          ${SPEED_OPTIONS.map(s => `<option value="${s}" ${Math.abs(rate - s) < 0.01 ? "selected" : ""}>${s}x</option>`).join("")}
-        </select>
-        ${showRevoice ? `<button type="button" class="ap-revoice" title="Try another TTS model / voice for this clip" aria-label="Switch voice">🔄</button>` : ""}
+        <span class="ap-sep" aria-hidden="true"></span>
+        <span class="ap-speed-wrap">
+          <select class="ap-speed" title="Playback speed" aria-label="Playback speed">
+            ${SPEED_OPTIONS.map(s => `<option value="${s}" ${Math.abs(rate - s) < 0.01 ? "selected" : ""}>${s}×</option>`).join("")}
+          </select>
+          <span class="ap-speed-chev">${ICON_CHEVRON}</span>
+        </span>
+        ${showRevoice ? `<button type="button" class="ap-revoice" title="${escapeHtml(voiceTitle)}" aria-label="Switch voice">${ICON_VOICE}</button>` : ""}
       </div>`;
   }
 
@@ -987,25 +1122,29 @@
 
     if (!engineOptions.length) return;
 
+    const cur = getClipVoiceConfig(clipId);
+    const initialEngineVal = engineOptions.some(([v]) => v === cur.engineValue)
+      ? cur.engineValue
+      : engineOptions[0][0];
+
     pop.innerHTML = `
       <div class="sel-pop-head">
-        <div class="sel-pop-phrase">Re-Voice Clip</div>
+        <div>
+          <div class="sel-pop-phrase">Re-Voice Clip</div>
+          ${cur.label ? `<div style="font-size:11.5px;color:var(--text-muted);margin-top:2px;">Current: ${escapeHtml(cur.label)}</div>` : ""}
+        </div>
         <button type="button" class="btn btn-sm btn-ghost" id="rvClose" style="padding:2px 6px;">✕</button>
       </div>
       <div class="sel-pop-ctx">"${escapeHtml(text.slice(0, 140))}${text.length > 140 ? "..." : ""}"</div>
       <label style="display:block;font-size:12px;font-weight:700;color:var(--text-muted);margin-bottom:4px;">Model / Engine</label>
       <select class="sel-pop-input" id="rvEngine">
-        ${engineOptions.map(([v, lbl]) => `<option value="${escapeHtml(v)}">${escapeHtml(lbl)}</option>`).join("")}
+        ${engineOptions.map(([v, lbl]) => `<option value="${escapeHtml(v)}" ${v === initialEngineVal ? "selected" : ""}>${escapeHtml(lbl)}</option>`).join("")}
       </select>
       <div id="rvVoiceWrap"></div>
       <button type="button" class="btn btn-primary btn-sm" id="rvRunBtn" style="width:100%;">Regenerate & Play</button>
       <div id="rvStatus" style="font-size:12px;color:var(--text-muted);margin-top:6px;"></div>
     `;
 
-    const topPos = Math.min(window.innerHeight - 280, Math.max(12, anchorRect.bottom + 8));
-    const leftPos = Math.min(window.innerWidth - 336, Math.max(12, anchorRect.left - 120));
-    pop.style.top = topPos + "px";
-    pop.style.left = leftPos + "px";
     pop.classList.add("open");
 
     const engSel = document.getElementById("rvEngine");
@@ -1014,25 +1153,29 @@
     function renderVoiceFields() {
       const [engine, size] = engSel.value.split(":");
       if (engine === "qwen" && size !== "1.7b-design") {
+        const selSpk = cur.qwenSpeaker || "Ryan";
         voiceWrap.innerHTML = `
           <label style="display:block;font-size:12px;font-weight:700;color:var(--text-muted);margin-bottom:4px;">Speaker</label>
           <select class="sel-pop-input" id="rvSpeaker">
-            ${serverCaps.qwenSpeakers.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join("")}
+            ${serverCaps.qwenSpeakers.map(s => `<option value="${escapeHtml(s)}" ${s === selSpk ? "selected" : ""}>${escapeHtml(s)}</option>`).join("")}
           </select>`;
       } else if (engine === "qwen" && size === "1.7b-design") {
+        const selInst = cur.qwenInstruct || "Warm native studio narrator, clear pronunciation";
         voiceWrap.innerHTML = `
           <label style="display:block;font-size:12px;font-weight:700;color:var(--text-muted);margin-bottom:4px;">Voice Description</label>
-          <input class="sel-pop-input" id="rvInstruct" value="Warm native studio narrator, clear pronunciation" />`;
+          <input class="sel-pop-input" id="rvInstruct" value="${escapeHtml(selInst)}" />`;
       } else if (engine === "piper") {
+        const selPiper = cur.piperVoice || (piperPresets[0] || "");
         voiceWrap.innerHTML = `
           <label style="display:block;font-size:12px;font-weight:700;color:var(--text-muted);margin-bottom:4px;">Piper Voice</label>
           ${piperPresets.length ? `
             <select class="sel-pop-input" id="rvPiper">
-              ${piperPresets.map(v => `<option value="${escapeHtml(v)}">${escapeHtml(v)}</option>`).join("")}
-            </select>` : `<input class="sel-pop-input" id="rvPiper" placeholder="Default voice for ${escapeHtml(LESSON_DATA.meta.targetLang)}" />`}`;
+              ${piperPresets.map(v => `<option value="${escapeHtml(v)}" ${v === selPiper ? "selected" : ""}>${escapeHtml(v)}</option>`).join("")}
+            </select>` : `<input class="sel-pop-input" id="rvPiper" value="${escapeHtml(selPiper)}" placeholder="Default voice for ${escapeHtml(LESSON_DATA.meta.targetLang)}" />`}`;
       } else {
         voiceWrap.innerHTML = `<div style="font-size:12px;color:var(--text-muted);margin-bottom:8px;">Uses Chatterbox Multilingual v3 for ${escapeHtml(LESSON_DATA.meta.targetLang)}.</div>`;
       }
+      positionSelPopover(anchorRect, "center");
     }
 
     engSel.addEventListener("change", renderVoiceFields);
@@ -1042,9 +1185,14 @@
     document.getElementById("rvRunBtn").addEventListener("click", async () => {
       const btn = document.getElementById("rvRunBtn");
       const statusEl = document.getElementById("rvStatus");
-      const [engine, size] = engSel.value.split(":");
+      const selectedEngineValue = engSel.value;
+      const [engine, size] = selectedEngineValue.split(":");
+      const chosenSpeaker = document.getElementById("rvSpeaker") ? document.getElementById("rvSpeaker").value : (cur.qwenSpeaker || "Ryan");
+      const chosenInstruct = document.getElementById("rvInstruct") ? document.getElementById("rvInstruct").value : (cur.qwenInstruct || null);
+      const chosenPiper = document.getElementById("rvPiper") ? document.getElementById("rvPiper").value : (cur.piperVoice || null);
       btn.disabled = true;
       statusEl.textContent = "Synthesizing audio (first load of a model may take a few seconds)...";
+      positionSelPopover();
       try {
         const resp = await fetch("/api/audio/revoice", {
           method: "POST",
@@ -1056,19 +1204,30 @@
             pagePath: location.pathname,
             engine,
             qwenSize: size || "0.6b",
-            qwenSpeaker: document.getElementById("rvSpeaker") ? document.getElementById("rvSpeaker").value : "Ryan",
-            qwenInstruct: document.getElementById("rvInstruct") ? document.getElementById("rvInstruct").value : null,
-            piperVoice: document.getElementById("rvPiper") ? document.getElementById("rvPiper").value : null
+            qwenSpeaker: chosenSpeaker,
+            qwenInstruct: chosenInstruct,
+            piperVoice: chosenPiper
           })
         });
         const data = await resp.json();
         if (!resp.ok || !data.ok) throw new Error(data.error || "Re-voice failed");
         AUDIO_MAP[clipId] = data.audioUrl;
+        if (!state.clipVoiceConfig) state.clipVoiceConfig = {};
+        state.clipVoiceConfig[clipId] = {
+          engineValue: selectedEngineValue,
+          qwenSpeaker: chosenSpeaker,
+          qwenInstruct: chosenInstruct || "",
+          piperVoice: chosenPiper || "",
+          label: data.voice || data.engine
+        };
+        saveState();
         closeSelPopover();
         renderMain();
+        showToast(`Voice updated: ${data.voice || data.engine}`);
         playAudio(clipId, text);
       } catch (err) {
         statusEl.textContent = "Error: " + err.message;
+        positionSelPopover();
         btn.disabled = false;
       }
     });
@@ -1087,14 +1246,22 @@
       let audio = null;
       let seeking = false;
 
+      function setSeekPct(ratio) {
+        const pct = Math.max(0, Math.min(100, (ratio || 0) * 100));
+        seek.style.setProperty("--ap-pct", pct.toFixed(2) + "%");
+      }
+
       function updateTimeUi(cur, dur) {
         if (!isFinite(dur) || dur <= 0) {
           timeEl.textContent = `${fmtTime(cur)} / --:--`;
+          setSeekPct(0);
           return;
         }
         timeEl.textContent = `${fmtTime(cur)} / ${fmtTime(dur)}`;
         if (!seeking) {
-          seek.value = String(Math.round((cur / dur) * 1000));
+          const ratio = cur / dur;
+          seek.value = String(Math.round(ratio * 1000));
+          setSeekPct(ratio);
         }
       }
 
@@ -1110,7 +1277,7 @@
         audio.addEventListener("timeupdate", () => updateTimeUi(audio.currentTime || 0, audio.duration));
         audio.addEventListener("ended", () => {
           el.classList.remove("is-playing");
-          playBtn.textContent = "▶";
+          playBtn.innerHTML = ICON_PLAY;
           if (isFinite(audio.duration)) {
             seek.value = "0";
             updateTimeUi(0, audio.duration);
@@ -1119,11 +1286,11 @@
         });
         audio.addEventListener("pause", () => {
           el.classList.remove("is-playing");
-          playBtn.textContent = "▶";
+          playBtn.innerHTML = ICON_PLAY;
         });
         audio.addEventListener("play", () => {
           el.classList.add("is-playing");
-          playBtn.textContent = "⏸";
+          playBtn.innerHTML = ICON_PAUSE;
         });
         return audio;
       }
@@ -1150,7 +1317,11 @@
           a.currentTime = 0;
         }
         activePlayer = { audio: a, el, clipId };
-        a.play().catch(() => {
+        a.play().catch((err) => {
+          if (err && err.name === "NotAllowedError") {
+            showToast("Audio ready — click Play to listen");
+            return;
+          }
           if (fallbackText) speakBrowserFallback(fallbackText, Number(speedSel.value));
         });
       });
@@ -1164,9 +1335,11 @@
       seek.addEventListener("input", (e) => {
         e.stopPropagation();
         if (!src) return;
+        const ratio = Number(seek.value) / 1000;
+        setSeekPct(ratio);
         const a = ensureAudio();
         if (isFinite(a.duration) && a.duration > 0) {
-          const target = (Number(seek.value) / 1000) * a.duration;
+          const target = ratio * a.duration;
           timeEl.textContent = `${fmtTime(target)} / ${fmtTime(a.duration)}`;
         }
       });
@@ -1229,7 +1402,11 @@
         audio.preservesPitch = true;
         audio.webkitPreservesPitch = true;
         activePlayer = { audio, el: null, clipId };
-        audio.play().catch(() => {
+        audio.play().catch((err) => {
+          if (err && err.name === "NotAllowedError") {
+            showToast("Audio ready — click Play to listen");
+            return;
+          }
           if (fallbackText) speakBrowserFallback(fallbackText, rate);
         });
         return;
@@ -1267,6 +1444,30 @@
       [a[i], a[j]] = [a[j], a[i]];
     }
     return a;
+  }
+
+  function shuffleNonIdentity(arr) {
+    if (arr.length <= 1) return [...arr];
+    for (let attempt = 0; attempt < 8; attempt++) {
+      const candidate = shuffle(arr);
+      if (candidate.some((v, i) => v !== arr[i])) return candidate;
+    }
+    return [...arr.slice(1), arr[0]];
+  }
+
+  function getOptionOrder(cacheKey, count) {
+    if (!ui.optionOrders) ui.optionOrders = {};
+    if (!ui.optionOrders[cacheKey] || ui.optionOrders[cacheKey].length !== count) {
+      ui.optionOrders[cacheKey] = shuffle(Array.from({ length: count }, (_, i) => i));
+    }
+    return ui.optionOrders[cacheKey];
+  }
+
+  function clearOptionOrders(prefix) {
+    if (!ui.optionOrders) return;
+    for (const k of Object.keys(ui.optionOrders)) {
+      if (k.startsWith(prefix)) delete ui.optionOrders[k];
+    }
   }
 
   function getModuleProgress(id) {
@@ -1458,8 +1659,47 @@
   }
 
   /* ===================== 1. INTERACTIVE READER ===================== */
+  let activePopoverAnchor = null;
+  let activePopoverAlign = "left";
+
+  function positionSelPopover(anchorRect, align) {
+    const pop = document.getElementById("selPopover");
+    if (!pop || !pop.classList.contains("open")) return;
+    if (anchorRect) activePopoverAnchor = anchorRect;
+    if (align) activePopoverAlign = align;
+    const rect = activePopoverAnchor;
+    if (!rect) return;
+    const margin = 12;
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const popRect = pop.getBoundingClientRect();
+    const popW = Math.min(popRect.width || 320, vw - margin * 2);
+    const popH = Math.min(popRect.height || 260, vh - margin * 2);
+
+    let topPos;
+    const spaceBelow = vh - rect.bottom - margin;
+    const spaceAbove = rect.top - margin;
+    if (spaceBelow >= popH + 8) {
+      topPos = rect.bottom + 8;
+    } else if (spaceAbove >= popH + 8) {
+      topPos = rect.top - popH - 8;
+    } else {
+      topPos = Math.max(margin, vh - popH - margin);
+    }
+    topPos = Math.max(margin, Math.min(vh - popH - margin, topPos));
+
+    let leftPos = activePopoverAlign === "center"
+      ? (rect.left + rect.width / 2 - popW / 2)
+      : rect.left;
+    leftPos = Math.max(margin, Math.min(vw - popW - margin, leftPos));
+
+    pop.style.top = Math.round(topPos) + "px";
+    pop.style.left = Math.round(leftPos) + "px";
+  }
+
   function closeSelPopover() {
     const pop = document.getElementById("selPopover");
+    activePopoverAnchor = null;
     if (pop) { pop.classList.remove("open"); pop.innerHTML = ""; }
   }
 
@@ -1514,11 +1754,8 @@
       <div id="selPopStatus" style="font-size:12px;color:var(--text-muted);margin-top:6px;"></div>
     `;
 
-    const topPos = Math.min(window.innerHeight - 280, Math.max(12, anchorRect.bottom + 8));
-    const leftPos = Math.min(window.innerWidth - 336, Math.max(12, anchorRect.left));
-    pop.style.top = topPos + "px";
-    pop.style.left = leftPos + "px";
     pop.classList.add("open");
+    positionSelPopover(anchorRect, "left");
 
     document.getElementById("selPopClose").addEventListener("click", closeSelPopover);
 
@@ -1533,6 +1770,7 @@
 
       if (autoSyncOnline) {
         statusEl.textContent = useLlm ? "Analyzing with local LLM and synthesizing audio..." : "Saving and synthesizing audio...";
+        positionSelPopover();
         try {
           const resp = await fetch(`/api/vocab/${encodeURIComponent(LESSON_DATA.meta.targetLang)}/add`, {
             method: "POST",
@@ -1619,7 +1857,7 @@
             <p class="para-text">${formatAnnotatedText(p.text)}</p>
             <div class="para-tools">
               ${renderAudioPlayer(clipId, plainTarget)}
-              <button class="btn btn-sm" data-toggle-tr="${pid}">Translation</button>
+              <button class="btn btn-tr ${state.reader.showAllTr ? "active" : ""}" data-toggle-tr="${pid}">${ICON_TRANSLATE}<span>Translation</span></button>
             </div>
             <div class="para-translation ${state.reader.showAllTr ? "open" : ""}" id="${pid}">${escapeHtml(p.translation).replace(/\n/g, "<br>")}</div>
           </div>`;
@@ -1722,7 +1960,10 @@
     view.querySelectorAll("[data-toggle-tr]").forEach(btn => {
       btn.addEventListener("click", () => {
         const el = document.getElementById(btn.dataset.toggleTr);
-        if (el) el.classList.toggle("open");
+        if (el) {
+          const isOpen = el.classList.toggle("open");
+          btn.classList.toggle("active", isOpen);
+        }
       });
     });
     document.getElementById("toggleAllTrBtn").addEventListener("click", () => {
@@ -1915,7 +2156,8 @@
     ui.matchRight = null;
     ui.matchMatched = new Set();
     const pairs = LESSON_DATA.matchingRounds[rIdx].pairs;
-    ui.matchOrderRight = shuffle(pairs.map((p, i) => ({ idx: i, native: p.native })));
+    const rawRight = pairs.map((p, i) => ({ idx: i, native: p.native }));
+    ui.matchOrderRight = shuffleNonIdentity(rawRight);
   }
 
   function renderMatching(view, prevId, nextId) {
@@ -2248,7 +2490,8 @@
     if (!ui.builderPools) {
       ui.builderPools = {};
       LESSON_DATA.sentenceBuilder.forEach(sb => {
-        ui.builderPools[sb.id] = shuffle(sb.tokens.map((t, i) => ({ tid: i, text: t })));
+        const rawTokens = sb.tokens.map((t, i) => ({ tid: i, text: t }));
+        ui.builderPools[sb.id] = shuffleNonIdentity(rawTokens);
         ui.builderPlaced[sb.id] = [];
       });
     }
@@ -2572,11 +2815,13 @@
       <h3 style="margin:24px 0 12px;font-size:16px;">Part 2 · Multiple Choice</h3>
       ${LESSON_DATA.readingCheck.mcq.map((item, i) => {
         const picked = state.reading.answered[item.id];
+        const order = getOptionOrder("rc_" + item.id, item.options.length);
         return `
           <div class="quiz-item">
             <div class="quiz-q">${i + 1}. ${escapeHtml(item.question)}</div>
             <div class="mc-stack">
-              ${item.options.map((opt, oi) => {
+              ${order.map(oi => {
+                const opt = item.options[oi];
                 let cls = "";
                 if (picked !== undefined) {
                   if (oi === item.correct) cls = "ok";
@@ -2596,6 +2841,7 @@
 
     document.getElementById("resetReadingBtn").addEventListener("click", () => {
       state.reading.answered = {};
+      clearOptionOrders("rc_");
       saveState();
       updateHeader();
       renderMain();
@@ -2652,6 +2898,7 @@
         const fb = ui.listeningFeedback[item.id];
         if (item.type === "choice") {
           const picked = ui.listeningAnswers[item.id];
+          const order = getOptionOrder("listen_" + item.id, item.options.length);
           return `
             <div class="audio-card">
               <div class="audio-controls">
@@ -2662,7 +2909,8 @@
               <div id="rev_${item.id}" style="display:none;margin-bottom:10px;font-family:var(--font-serif);color:var(--text-muted);">"${escapeHtml(item.audio)}"</div>
               <div style="font-weight:600;margin-bottom:10px;">${escapeHtml(item.question)}</div>
               <div class="mc-stack">
-                ${item.options.map((opt, oi) => {
+                ${order.map(oi => {
+                  const opt = item.options[oi];
                   let cls = "";
                   if (picked !== undefined || solved) {
                     if (oi === item.correct) cls = "ok";
@@ -2699,6 +2947,7 @@
       state.listening.solvedIds = [];
       ui.listeningAnswers = {};
       ui.listeningFeedback = {};
+      clearOptionOrders("listen_");
       saveState();
       updateHeader();
       renderMain();
@@ -2837,13 +3086,15 @@
           </div>
         ` : (!sceneComplete ? (() => {
           const turn = scene.turns[activeTurnIdx];
+          const order = getOptionOrder(`dlg_${scene.id}_${activeTurnIdx}`, turn.options.length);
           return `
             <div class="reply-picker">
               <div style="font-size:13.5px;color:var(--text-muted);margin-bottom:10px;">
                 <strong>Your turn (${escapeHtml(turn.speaker)}):</strong> ${escapeHtml(turn.hint)}
               </div>
               <div class="mc-stack">
-                ${turn.options.map((opt, oi) => {
+                ${order.map(oi => {
+                  const opt = turn.options[oi];
                   const isWrong = ui.dialogueError && ui.dialogueError.optIdx === oi;
                   return `<button class="opt-btn ${isWrong ? "bad" : ""}" data-dopt="${activeTurnIdx}:${oi}">${escapeHtml(opt.text)}</button>`;
                 }).join("")}
@@ -2887,6 +3138,7 @@
       ui.dialogueStep = 0;
       ui.dialogueAwaitingNext = null;
       ui.dialogueError = null;
+      clearOptionOrders(`dlg_${scene.id}_`);
       saveState();
       updateHeader();
       renderMain();
@@ -2984,7 +3236,7 @@
                 <div style="margin-top:10px;">
                   <div style="font-size:13px;font-weight:600;margin-bottom:8px;">Good eye — the error is in "${escapeHtml(m.words[m.errorIndex])}". Choose the correction:</div>
                   <div class="tf-group">
-                    ${m.options.map((opt, oi) => `<button class="opt-btn" data-mfix="${m.id}:${oi}">${escapeHtml(opt.label)}</button>`).join("")}
+                    ${getOptionOrder("sm_" + m.id, m.options.length).map(oi => `<button class="opt-btn" data-mfix="${m.id}:${oi}">${escapeHtml(m.options[oi].label)}</button>`).join("")}
                   </div>
                 </div>` : ""}
 
@@ -3000,6 +3252,7 @@
       state.mistake.solvedIds = [];
       ui.mistakeFlagged = {};
       ui.mistakeFeedback = {};
+      clearOptionOrders("sm_");
       saveState();
       updateHeader();
       renderMain();
@@ -3138,6 +3391,7 @@
     }
   });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeSelPopover(); });
+  window.addEventListener("resize", () => positionSelPopover());
 
   // Boot
   hydrateCustomWords();

@@ -19,7 +19,7 @@ Works with **Antigravity**, **Claude Code**, **Codex CLI**, and **Cursor**.
   8. **Listening Lab** — audio comprehension + dictation with scrubbable players and adjustable playback speed (`0.5x`–`1.5x`).
   9. **Dialogue Role-Play** — chat-style interactive scenes with distinct male/female voices in Qwen3-TTS and feedback before advancing.
   10. **Spot the Mistake** — click the erroneous word and fix realistic learner errors.
-- **Per-Clip Audio Player:** Every audio clip includes Play/Pause, a seek/scrub slider with timestamps, independent speed control (`0.5x`–`1.5x`) with pitch preservation, and a **live `🔄` re-voice picker** (when running `serve.py`) to instantly try another TTS model or voice on any single clip.
+- **Per-Clip Audio Player:** Every audio clip includes Play/Pause, a custom scrubbable progress slider with timestamps, independent speed control (`0.5×`–`1.5×`) with pitch preservation, and a **live waveform voice-switch button** (when running `serve.py`) to instantly re-voice any clip with another TTS model or voice (remembered per clip).
 - **Open-Source Local TTS (Fully Switchable):**
   - **Qwen3-TTS** (`mlx-audio` on Apple Silicon) — choose size (`0.6b`, `1.7b`, or `1.7b-design` VoiceDesign) and voice (9 preset speakers or custom text description) across 10 major languages.
   - **Chatterbox Multilingual** (`mlx-audio`, MIT) — expressive speech across 23 languages with optional zero-shot voice cloning.
@@ -79,8 +79,8 @@ uv run --python 3.12 --with mlx-audio \
   --lesson examples/berlin-coffee-shop/lesson.json \
   --engine qwen --qwen-size 1.7b --qwen-speaker Ryan --qwen-female-speaker Serena --no-vocab-sync
 
-# Or build with Chatterbox Multilingual (23 languages)
-uv run --python 3.12 --with mlx-audio \
+# Or build with Chatterbox Multilingual (23 languages; auto-creates a voice reference if --chatterbox-ref is omitted)
+uv run --python 3.12 --with mlx-audio --with piper-tts \
   .agents/skills/language-lesson-builder/scripts/build_lesson.py \
   --lesson examples/berlin-coffee-shop/lesson.json \
   --engine chatterbox --no-vocab-sync
@@ -122,15 +122,15 @@ Then open `http://127.0.0.1:8765/vocab/` or any lesson under `http://127.0.0.1:8
 ├── references/
 │   ├── exercise-catalog.md       # Pedagogical guidelines for all 10 formats
 │   ├── lesson-schema.json        # Formal JSON Schema for lesson.json
-│   └── tts-setup.md              # Qwen3-TTS & Piper TTS setup & switching guide
+│   └── tts-setup.md              # Qwen3-TTS, Chatterbox & Piper TTS setup guide
 ├── resources/
 │   ├── lesson-engine.html        # Self-contained interactive lesson engine
 │   └── vocab-hub.html            # Master cross-lesson vocabulary hub template
 └── scripts/
     ├── build_lesson.py           # Validation, TTS synthesis, vocab sync & HTML build
-    ├── generate_audio.py         # Pluggable Qwen3-TTS / Piper TTS generator with caching
+    ├── generate_audio.py         # Pluggable Qwen3-TTS / Chatterbox / Piper TTS generator
     ├── vocab_bank.py             # Personal vocabulary lexicon & hub builder
-    └── serve.py                  # Optional local auto-sync + LLM/Piper phrase server
+    └── serve.py                  # Optional local auto-sync + LLM/TTS re-voice server
 
 .claude/skills/language-lesson-builder -> ../../.agents/skills/language-lesson-builder
 examples/berlin-coffee-shop/      # Original copyright-free A1–A2 sample lesson

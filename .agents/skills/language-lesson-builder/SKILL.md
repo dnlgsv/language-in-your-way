@@ -10,7 +10,7 @@ description: >-
 
 # Language Lesson Builder
 
-Convert any foreign-language source material into a polished, self-contained interactive HTML lesson folder (`index.html` + `audio/*`, with optional `--embed` single-file HTML) using a **JSON-driven engine** and **open-source TTS** (**Qwen3-TTS** or **Piper TTS**).
+Convert any foreign-language source material into a polished, self-contained interactive HTML lesson folder (`index.html` + `audio/*`, with optional `--embed` single-file HTML) using a **JSON-driven engine** and **open-source TTS** (**Qwen3-TTS**, **Chatterbox Multilingual**, or **Piper TTS**).
 
 ## Workflow
 
@@ -69,7 +69,7 @@ uv run --python 3.12 --with mlx-audio \
   --lesson lessons/<slug>/lesson.json --engine qwen --qwen-size 1.7b --qwen-speaker Ryan --qwen-female-speaker Serena
 
 # 2b. Chatterbox Multilingual (23 languages, optional --chatterbox-ref ref.wav)
-uv run --python 3.12 --with mlx-audio \
+uv run --python 3.12 --with mlx-audio --with piper-tts \
   .agents/skills/language-lesson-builder/scripts/build_lesson.py \
   --lesson lessons/<slug>/lesson.json --engine chatterbox
 

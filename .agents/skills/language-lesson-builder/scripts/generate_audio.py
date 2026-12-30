@@ -126,6 +126,16 @@ PIPER_ALT_VOICES: dict[str, list[str]] = {
 
 DEFAULT_QWEN_SIZE = "0.6b"
 CACHE_ROOT = Path.home() / ".cache" / "language-lesson-builder" / "piper-voices"
+CHATTERBOX_REF_CACHE = Path.home() / ".cache" / "language-lesson-builder" / "chatterbox-refs"
+
+CHATTERBOX_REF_SENTENCES: dict[str, str] = {
+    "de": "Guten Tag! Heute sprechen wir klar und deutlich, damit jedes einzelne Wort leicht zu verstehen ist.",
+    "en": "Hello! Today we are speaking clearly and naturally so that every single word is easy to understand.",
+    "fr": "Bonjour ! Aujourd'hui nous parlons clairement et naturellement afin que chaque mot soit facile à comprendre.",
+    "es": "¡Hola! Hoy hablamos con claridad y naturalidad para que cada palabra sea fácil de entender.",
+    "it": "Buongiorno! Oggi parliamo in modo chiaro e naturale affinché ogni parola sia facile da capire.",
+    "pt": "Olá! Hoje falamos com clareza e naturalidade para que cada palavra seja fácil de entender.",
+}
 
 
 def strip_reader_markup(text: str) -> str:
@@ -370,6 +380,56 @@ class QwenSynthesizer:
         write_pcm16_wav(wav_path, audio, sr)
 
 
+def _ensure_chatterbox_ref_audio(target_lang: str, explicit_ref: str | None = None) -> Path:
+    """Return a reference voice WAV for Chatterbox Multilingual.
+
+    Chatterbox Multilingual v3 requires a short voice reference because its HF repo
+    does not ship pre-computed conds.safetensors. When the user does not supply
+    --chatterbox-ref, generate and cache a clean ~6s reference WAV automatically
+    (via Piper if installed, otherwise macOS built-in `say`).
+    """
+    if explicit_ref:
+        ref_path = Path(explicit_ref).expanduser()
+        if not ref_path.exists():
+            raise FileNotFoundError(f"Chatterbox reference audio not found: {ref_path}")
+        return ref_path
+
+    lang_code = target_lang.split("-")[0].lower()
+    CHATTERBOX_REF_CACHE.mkdir(parents=True, exist_ok=True)
+    cached_ref = CHATTERBOX_REF_CACHE / f"ref_{lang_code}.wav"
+    if cached_ref.exists() and cached_ref.stat().st_size > 8000:
+        return cached_ref
+
+    sentence = CHATTERBOX_REF_SENTENCES.get(lang_code, CHATTERBOX_REF_SENTENCES["en"])
+    avail = detect_available_engines()
+    if avail["piper"]:
+        try:
+            ref_lang = target_lang if (
+                target_lang.lower() in PIPER_DEFAULT_VOICES or lang_code in PIPER_DEFAULT_VOICES
+            ) else "en-US"
+            ref_text = sentence if ref_lang == target_lang else CHATTERBOX_REF_SENTENCES["en"]
+            piper = PiperSynthesizer(target_lang=ref_lang)
+            piper.synthesize(ref_text, cached_ref)
+            if cached_ref.exists() and cached_ref.stat().st_size > 8000:
+                print(f"[chatterbox] Cached default reference voice via Piper: {cached_ref.name}", file=sys.stderr)
+                return cached_ref
+        except Exception as exc:
+            print(f"[chatterbox] Piper ref synthesis skipped ({exc}); falling back to macOS say.", file=sys.stderr)
+
+    if shutil.which("say"):
+        subprocess.run(
+            ["say", "-o", str(cached_ref), "--data-format=LEI16@24000", CHATTERBOX_REF_SENTENCES["en"]],
+            check=True,
+        )
+        print(f"[chatterbox] Cached default reference voice via macOS say: {cached_ref.name}", file=sys.stderr)
+        return cached_ref
+
+    raise RuntimeError(
+        "Chatterbox Multilingual requires a reference audio clip (conds.safetensors is not bundled). "
+        "Pass --chatterbox-ref /path/to/voice.wav or install piper-tts for auto-generated reference audio."
+    )
+
+
 class ChatterboxSynthesizer:
     """Chatterbox Multilingual (23 languages) via mlx-audio on Apple Silicon."""
 
@@ -390,6 +450,13 @@ class ChatterboxSynthesizer:
         self.model = load_model(self.model_id)
         self.sample_rate = getattr(self.model, "sample_rate", 24000)
 
+        self._conds = getattr(self.model, "_conds", None)
+        if self.ref_audio or self._conds is None:
+            ref_path = _ensure_chatterbox_ref_audio(target_lang, self.ref_audio)
+            self.ref_audio = str(ref_path)
+            print(f"[chatterbox/mlx] Preparing voice conditionals from {ref_path.name} ...", file=sys.stderr)
+            self._conds = self.model.prepare_conditionals(str(ref_path), self.sample_rate)
+
     @property
     def voice_label(self) -> str:
         short = self.model_id.split("/")[-1]
@@ -398,7 +465,9 @@ class ChatterboxSynthesizer:
 
     def synthesize(self, text: str, wav_path: Path, gender: str = "default") -> None:
         kwargs: dict[str, Any] = {"text": text, "lang_code": self.lang_code}
-        if self.ref_audio:
+        if self._conds is not None:
+            kwargs["conds"] = self._conds
+        elif self.ref_audio:
             kwargs["ref_audio"] = self.ref_audio
         results = list(self.model.generate(**kwargs))
         if not results:

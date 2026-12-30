@@ -208,6 +208,66 @@ class TestPipeline(unittest.TestCase):
             self.assertEqual(rv["engine"], "qwen")
             self.assertIn("/vocab/audio/revoice_vocab_bahnhof_", rv["audioUrl"])
 
+    def test_serve_audio_ranges_and_broken_pipe(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            tr = Path(td)
+            audio_dir = tr / "lessons" / "demo" / "audio"
+            audio_dir.mkdir(parents=True)
+            sample_bytes = bytes(range(256)) * 512  # 128 KB
+            (audio_dir / "clip.m4a").write_bytes(sample_bytes)
+
+            analyzer = serve.LocalPhraseAnalyzer(model_id=None)
+            audio_maker = serve.InstantAudioMaker(enabled=False)
+
+            def make_handler(path: str, headers: dict[str, str], wfile: object) -> serve.SyncHandler:
+                handler = serve.SyncHandler.__new__(serve.SyncHandler)
+                handler.project_root = tr
+                handler.analyzer = analyzer
+                handler.audio_maker = audio_maker
+                handler.directory = str(tr)
+                handler.path = path
+                handler.headers = headers  # type: ignore[assignment]
+                handler.wfile = wfile
+                handler._status = 0
+                handler._resp_headers = {}
+                handler.send_response = lambda code, msg=None: setattr(handler, "_status", code)  # type: ignore[method-assign]
+                handler.send_header = lambda k, v: handler._resp_headers.__setitem__(k, v)  # type: ignore[method-assign]
+                handler.end_headers = lambda: None  # type: ignore[method-assign]
+                handler.log_message = lambda *args: None  # type: ignore[method-assign]
+                return handler
+
+            # 1. Full GET -> 200 + audio/mp4 + Accept-Ranges
+            buf = io.BytesIO()
+            h1 = make_handler("/lessons/demo/audio/clip.m4a?v=1", {}, buf)
+            h1.do_GET()
+            self.assertEqual(h1._status, 200)
+            self.assertEqual(h1._resp_headers.get("Content-Type"), "audio/mp4")
+            self.assertEqual(h1._resp_headers.get("Accept-Ranges"), "bytes")
+            self.assertEqual(buf.getvalue(), sample_bytes)
+
+            # 2. Range GET -> 206 + exact slice
+            buf2 = io.BytesIO()
+            h2 = make_handler("/lessons/demo/audio/clip.m4a", {"Range": "bytes=10-25"}, buf2)
+            h2.do_GET()
+            self.assertEqual(h2._status, 206)
+            self.assertEqual(h2._resp_headers.get("Content-Range"), f"bytes 10-25/{len(sample_bytes)}")
+            self.assertEqual(buf2.getvalue(), sample_bytes[10:26])
+
+            # 3. Invalid range -> 416
+            buf3 = io.BytesIO()
+            h3 = make_handler("/lessons/demo/audio/clip.m4a", {"Range": "bytes=999999-"}, buf3)
+            h3.do_GET()
+            self.assertEqual(h3._status, 416)
+
+            # 4. Mid-stream BrokenPipeError (browser closing preload socket) -> handled silently
+            class DisconnectWriter:
+                def write(self, _data: bytes) -> int:
+                    raise BrokenPipeError(32, "Broken pipe")
+
+            h4 = make_handler("/lessons/demo/audio/clip.m4a", {"Range": "bytes=0-"}, DisconnectWriter())
+            h4.do_GET()  # Must not raise
+            self.assertEqual(h4._status, 206)
+
 
 if __name__ == "__main__":
     unittest.main()

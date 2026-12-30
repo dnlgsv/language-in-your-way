@@ -32,6 +32,7 @@ import http.server
 import importlib.util
 import json
 import re
+import shutil
 import socketserver
 import sys
 import tempfile
@@ -255,6 +256,12 @@ class InstantAudioMaker:
                 synth.synthesize(text.strip(), raw_wav)
                 generate_audio.convert_wav(raw_wav, dest, fmt)
 
+            size_kb = dest.stat().st_size / 1024.0 if dest.exists() else 0.0
+            print(
+                f"[revoice] OK clip={clip_id} engine={resolved} voice={synth.voice_label} ({size_kb:.1f} KB)",
+                file=sys.stderr,
+            )
+
             # Update lesson audio/manifest.json if present
             if lesson_dir is not None:
                 manifest_path = audio_dir / "manifest.json"
@@ -275,6 +282,14 @@ class InstantAudioMaker:
 
 
 class SyncHandler(http.server.SimpleHTTPRequestHandler):
+    extensions_map = {
+        **http.server.SimpleHTTPRequestHandler.extensions_map,
+        ".m4a": "audio/mp4",
+        ".mp3": "audio/mpeg",
+        ".wav": "audio/wav",
+        ".ogg": "audio/ogg",
+    }
+
     def __init__(
         self,
         *args,
@@ -287,6 +302,62 @@ class SyncHandler(http.server.SimpleHTTPRequestHandler):
         self.analyzer = analyzer
         self.audio_maker = audio_maker
         super().__init__(*args, directory=str(project_root), **kwargs)
+
+    def _serve_file_with_ranges(self, file_path: Path) -> None:
+        file_size = file_path.stat().st_size
+        ctype = self.guess_type(str(file_path))
+        range_header = self.headers.get("Range")
+        if range_header and range_header.startswith("bytes="):
+            m = re.match(r"bytes=(\d*)-(\d*)", range_header)
+            if m:
+                start_s, end_s = m.group(1), m.group(2)
+                if start_s == "" and end_s:
+                    length = int(end_s)
+                    start = max(0, file_size - length)
+                    end = file_size - 1
+                else:
+                    start = int(start_s) if start_s else 0
+                    end = int(end_s) if end_s else file_size - 1
+                end = min(end, file_size - 1)
+                if start > end or start >= file_size:
+                    self.send_response(416)
+                    self.send_header("Content-Range", f"bytes */{file_size}")
+                    self.end_headers()
+                    return
+                chunk_len = end - start + 1
+                try:
+                    self.send_response(206)
+                    self.send_header("Content-Type", ctype)
+                    self.send_header("Accept-Ranges", "bytes")
+                    self.send_header("Content-Range", f"bytes {start}-{end}/{file_size}")
+                    self.send_header("Content-Length", str(chunk_len))
+                    self.send_header("Cache-Control", "no-store")
+                    self.end_headers()
+                    with file_path.open("rb") as fh:
+                        fh.seek(start)
+                        remaining = chunk_len
+                        while remaining > 0:
+                            data = fh.read(min(65536, remaining))
+                            if not data:
+                                break
+                            self.wfile.write(data)
+                            remaining -= len(data)
+                except (BrokenPipeError, ConnectionResetError):
+                    pass
+                return
+
+        try:
+            self.send_response(200)
+            self.send_header("Content-Type", ctype)
+            self.send_header("Accept-Ranges", "bytes")
+            self.send_header("Content-Length", str(file_size))
+            if ctype.startswith("audio/"):
+                self.send_header("Cache-Control", "no-store")
+            self.end_headers()
+            with file_path.open("rb") as fh:
+                shutil.copyfileobj(fh, self.wfile)
+        except (BrokenPipeError, ConnectionResetError):
+            pass
 
     def _send_json(self, code: int, obj: dict) -> None:
         raw = json.dumps(obj, ensure_ascii=False).encode("utf-8")
@@ -337,6 +408,17 @@ class SyncHandler(http.server.SimpleHTTPRequestHandler):
                 return
             bank = vocab_bank.load_bank(lang, project_root=self.project_root)
             self._send_json(200, bank)
+            return
+
+        rel = urllib.parse.unquote(parsed.path).lstrip("/")
+        candidate = (self.project_root / rel).resolve()
+        try:
+            candidate.relative_to(self.project_root.resolve())
+        except ValueError:
+            self.send_error(403)
+            return
+        if candidate.is_file() and candidate.suffix.lower() in (".m4a", ".mp3", ".wav", ".ogg"):
+            self._serve_file_with_ranges(candidate)
             return
         super().do_GET()
 

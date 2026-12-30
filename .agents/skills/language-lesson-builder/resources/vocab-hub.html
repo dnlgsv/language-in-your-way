@@ -164,24 +164,52 @@
 
     /* Inline Audio Player */
     .audio-player {
-      display: inline-flex; align-items: center; gap: 7px;
+      display: inline-flex; align-items: center; gap: 8px;
+      height: 34px; padding: 0 6px 0 4px;
       background: var(--surface); color: var(--text);
       border: 1px solid var(--border); border-radius: 10px;
-      padding: 4px 9px; min-width: 215px; max-width: 100%;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+      min-width: 0; max-width: 100%;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
     }
-    .audio-player.is-playing { border-color: var(--primary); box-shadow: 0 0 0 2px rgba(37,99,235,0.14); }
+    .audio-player.is-playing { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37,99,235,0.12); }
     .ap-play {
       width: 26px; height: 26px; border-radius: 999px; flex-shrink: 0;
       border: none; background: var(--primary); color: #fff;
-      display: inline-grid; place-items: center; font-size: 11px; cursor: pointer; padding: 0;
+      display: inline-flex; align-items: center; justify-content: center;
+      cursor: pointer; padding: 0; transition: transform 0.12s ease, background 0.15s ease;
     }
-    .ap-seek { flex: 1; min-width: 68px; height: 5px; margin: 0; accent-color: var(--primary); cursor: pointer; }
-    .ap-seek:disabled { opacity: 0.4; cursor: not-allowed; }
-    .ap-time { font-size: 11px; font-variant-numeric: tabular-nums; color: var(--text-muted); white-space: nowrap; min-width: 58px; text-align: center; }
+    .ap-play:hover { background: var(--primary-hover); transform: scale(1.06); }
+    .ap-seek {
+      -webkit-appearance: none; appearance: none;
+      flex: 1 1 76px; min-width: 44px; height: 4px; margin: 0;
+      border-radius: 999px; cursor: pointer; outline: none;
+      background: linear-gradient(to right, var(--primary) var(--ap-pct, 0%), var(--border) var(--ap-pct, 0%));
+    }
+    .ap-seek::-webkit-slider-thumb {
+      -webkit-appearance: none; appearance: none;
+      width: 12px; height: 12px; border-radius: 999px;
+      background: var(--primary); border: 2px solid var(--surface);
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.25); transition: transform 0.12s ease;
+    }
+    .ap-seek:hover::-webkit-slider-thumb { transform: scale(1.2); }
+    .ap-seek::-moz-range-thumb {
+      width: 12px; height: 12px; border-radius: 999px;
+      background: var(--primary); border: 2px solid var(--surface);
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.25);
+    }
+    .ap-seek:disabled { opacity: 0.35; cursor: not-allowed; }
+    .ap-time { font-size: 11px; font-weight: 500; font-variant-numeric: tabular-nums; color: var(--text-muted); white-space: nowrap; }
+    .ap-sep { width: 1px; height: 15px; background: var(--border); flex-shrink: 0; }
+    .ap-speed-wrap { position: relative; display: inline-flex; align-items: center; flex-shrink: 0; }
     .ap-speed {
-      border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
-      border-radius: 7px; padding: 2px 5px; font-size: 11px; font-weight: 700; cursor: pointer;
+      -webkit-appearance: none; appearance: none;
+      border: none; background: transparent; color: var(--text-muted);
+      border-radius: 6px; padding: 3px 16px 3px 6px; font-size: 11.5px; font-weight: 600;
+      cursor: pointer; outline: none; transition: background 0.14s ease, color 0.14s ease;
     }
+    .ap-speed:hover, .ap-speed:focus { background: var(--surface-2); color: var(--text); }
+    .ap-speed-chev { position: absolute; right: 4px; pointer-events: none; color: var(--text-muted); display: inline-flex; }
 
     /* Flashcards */
     .flashcard-stage { max-width: 560px; margin: 10px auto 0; perspective: 1200px; }
@@ -365,6 +393,10 @@
   }
 
   /* ---- Audio Player ---- */
+  const ICON_PLAY = `<svg width="11" height="11" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" style="margin-left:1.5px;"><path d="M4 2.8a.9.9 0 0 1 1.38-.76l8.2 5.2a.9.9 0 0 1 0 1.52l-8.2 5.2A.9.9 0 0 1 4 13.2V2.8z"/></svg>`;
+  const ICON_PAUSE = `<svg width="11" height="11" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><rect x="3.2" y="2.5" width="3.4" height="11" rx="1"/><rect x="9.4" y="2.5" width="3.4" height="11" rx="1"/></svg>`;
+  const ICON_CHEVRON = `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>`;
+
   function stopAudio() {
     if (activePlayer) {
       try {
@@ -372,7 +404,7 @@
         if (activePlayer.el) {
           activePlayer.el.classList.remove("is-playing");
           const b = activePlayer.el.querySelector(".ap-play");
-          if (b) b.textContent = "▶";
+          if (b) b.innerHTML = ICON_PLAY;
         }
       } catch (e) {}
       activePlayer = null;
@@ -387,12 +419,16 @@
     const hasFile = Boolean(src);
     return `
       <div class="audio-player" data-key="${escapeHtml(key)}" data-src="${escapeHtml(src || "")}" data-fallback="${escapeHtml(fallbackText || "")}" ${stopProp ? 'onclick="event.stopPropagation()"' : ""}>
-        <button type="button" class="ap-play" aria-label="Play or pause">▶</button>
+        <button type="button" class="ap-play" aria-label="Play or pause">${ICON_PLAY}</button>
         <input type="range" class="ap-seek" min="0" max="1000" value="0" step="1" ${hasFile ? "" : "disabled"} aria-label="Seek audio" />
         <span class="ap-time">${hasFile ? "0:00 / --:--" : "TTS"}</span>
-        <select class="ap-speed" aria-label="Playback speed">
-          ${SPEED_OPTIONS.map(s => `<option value="${s}" ${Math.abs(rate - s) < 0.01 ? "selected" : ""}>${s}x</option>`).join("")}
-        </select>
+        <span class="ap-sep" aria-hidden="true"></span>
+        <span class="ap-speed-wrap">
+          <select class="ap-speed" aria-label="Playback speed">
+            ${SPEED_OPTIONS.map(s => `<option value="${s}" ${Math.abs(rate - s) < 0.01 ? "selected" : ""}>${s}×</option>`).join("")}
+          </select>
+          <span class="ap-speed-chev">${ICON_CHEVRON}</span>
+        </span>
       </div>`;
   }
 
@@ -408,10 +444,14 @@
       let audio = null;
       let seeking = false;
 
+      function setPct(r) {
+        const pct = Math.max(0, Math.min(100, (r || 0) * 100));
+        seek.style.setProperty("--ap-pct", pct.toFixed(2) + "%");
+      }
       function updateTime(c, d) {
-        if (!isFinite(d) || d <= 0) { timeEl.textContent = `${fmtTime(c)} / --:--`; return; }
+        if (!isFinite(d) || d <= 0) { timeEl.textContent = `${fmtTime(c)} / --:--`; setPct(0); return; }
         timeEl.textContent = `${fmtTime(c)} / ${fmtTime(d)}`;
-        if (!seeking) seek.value = String(Math.round((c / d) * 1000));
+        if (!seeking) { const r = c / d; seek.value = String(Math.round(r * 1000)); setPct(r); }
       }
       function ensure() {
         if (audio || !src) return audio;
@@ -423,12 +463,12 @@
         audio.addEventListener("loadedmetadata", () => updateTime(audio.currentTime || 0, audio.duration));
         audio.addEventListener("timeupdate", () => updateTime(audio.currentTime || 0, audio.duration));
         audio.addEventListener("ended", () => {
-          el.classList.remove("is-playing"); playBtn.textContent = "▶";
+          el.classList.remove("is-playing"); playBtn.innerHTML = ICON_PLAY;
           if (isFinite(audio.duration)) { seek.value = "0"; updateTime(0, audio.duration); }
           if (activePlayer && activePlayer.audio === audio) activePlayer = null;
         });
-        audio.addEventListener("pause", () => { el.classList.remove("is-playing"); playBtn.textContent = "▶"; });
-        audio.addEventListener("play", () => { el.classList.add("is-playing"); playBtn.textContent = "⏸"; });
+        audio.addEventListener("pause", () => { el.classList.remove("is-playing"); playBtn.innerHTML = ICON_PLAY; });
+        audio.addEventListener("play", () => { el.classList.add("is-playing"); playBtn.innerHTML = ICON_PAUSE; });
         return audio;
       }
       if (src) ensure();
@@ -461,9 +501,11 @@
       seek.addEventListener("click", (e) => e.stopPropagation());
       seek.addEventListener("input", (e) => {
         e.stopPropagation();
+        const r = Number(seek.value) / 1000;
+        setPct(r);
         const a = ensure();
         if (a && isFinite(a.duration) && a.duration > 0) {
-          timeEl.textContent = `${fmtTime((Number(seek.value) / 1000) * a.duration)} / ${fmtTime(a.duration)}`;
+          timeEl.textContent = `${fmtTime(r * a.duration)} / ${fmtTime(a.duration)}`;
         }
       });
       seek.addEventListener("change", (e) => {

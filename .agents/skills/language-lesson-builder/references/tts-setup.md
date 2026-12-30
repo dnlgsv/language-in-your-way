@@ -1,6 +1,6 @@
 # Open-Source TTS Setup & Switching Guide (macOS Apple Silicon)
 
-`generate_audio.py`, `build_lesson.py`, and `serve.py` support three local open-source TTS engines and let you switch freely via `--engine qwen | chatterbox | piper | auto | none`, or re-voice any individual clip live from the browser (`🔄` button on every audio player when running `serve.py`).
+`generate_audio.py`, `build_lesson.py`, and `serve.py` support three local open-source TTS engines and let you switch freely via `--engine qwen | chatterbox | piper | auto | none`, or re-voice any individual clip live from the browser (waveform button on every audio player when running `serve.py`).
 
 ## Quick Comparison
 
@@ -55,18 +55,18 @@ uv run --python 3.12 --with mlx-audio \
 
 ## 2. Chatterbox Multilingual (`mlx-audio`)
 
-Supports 23 languages (`ar, da, de, el, en, es, fi, fr, he, hi, it, ja, ko, ms, nl, no, pl, pt, ru, sv, sw, tr, zh`) with optional zero-shot voice cloning from a 5–10 sec WAV clip:
+Supports 23 languages (`ar, da, de, el, en, es, fi, fr, he, hi, it, ja, ko, ms, nl, no, pl, pt, ru, sv, sw, tr, zh`) with zero-shot voice cloning from a 5–10 sec WAV clip. If `--chatterbox-ref` is omitted, a clean ~6-second studio reference voice is automatically generated and cached under `~/.cache/language-lesson-builder/chatterbox-refs/` (using Piper if installed, or macOS `say`):
 
 ```bash
-uv run --python 3.12 --with mlx-audio \
+uv run --python 3.12 --with mlx-audio --with piper-tts \
   .agents/skills/language-lesson-builder/scripts/build_lesson.py \
   --lesson examples/berlin-coffee-shop/lesson.json \
   --engine chatterbox
 
-# Optional zero-shot voice cloning:
+# Optional custom zero-shot voice cloning:
 #   --chatterbox-ref path/to/sample.wav
-# Optional quantized checkpoint override:
-#   --chatterbox-model mlx-community/chatterbox-8bit
+# Optional checkpoint override:
+#   --chatterbox-model mlx-community/chatterbox-multilingual-v3
 ```
 
 ---
@@ -88,7 +88,7 @@ Popular German Piper voices: `de_DE-thorsten-high`, `de_DE-thorsten_emotional-me
 
 ## Live Per-Clip Re-Voicing in the Browser (`serve.py`)
 
-If one specific sentence or word sounds off, start `serve.py` with all TTS engines enabled and click the **`🔄`** button on that clip's audio player to regenerate just that clip with another model or voice:
+If one specific sentence or word sounds off, start `serve.py` with all TTS engines enabled and click the **waveform voice button** on that clip's audio player to regenerate just that clip with another model or voice (the chosen model/voice is remembered per clip):
 
 ```bash
 uv run --python 3.12 --with mlx-lm --with mlx-audio --with piper-tts \
