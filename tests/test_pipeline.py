@@ -106,6 +106,23 @@ class TestPipeline(unittest.TestCase):
             self.assertNotIn("__PAGE_TITLE__", txt)
             self.assertIn("berlin-coffee-shop", txt)
 
+    def test_qwen_sizes_and_chatterbox_langs(self) -> None:
+        self.assertEqual(
+            generate_audio.resolve_qwen_model("0.6b"),
+            "mlx-community/Qwen3-TTS-12Hz-0.6B-CustomVoice-8bit",
+        )
+        self.assertEqual(
+            generate_audio.resolve_qwen_model("1.7b"),
+            "mlx-community/Qwen3-TTS-12Hz-1.7B-CustomVoice-6bit",
+        )
+        self.assertEqual(
+            generate_audio.resolve_qwen_model("1.7b-design"),
+            "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-6bit",
+        )
+        self.assertIn("de", generate_audio.CHATTERBOX_LANGS)
+        self.assertEqual(len(generate_audio.CHATTERBOX_LANGS), 23)
+        self.assertEqual(len(generate_audio.QWEN_SPEAKERS), 9)
+
     def test_serve_endpoints(self) -> None:
         with tempfile.TemporaryDirectory() as td:
             tr = Path(td)
@@ -164,6 +181,32 @@ class TestPipeline(unittest.TestCase):
             )
             self.assertEqual(code, 200)
             self.assertEqual(synced["updated"], 1)
+
+            # Test /api/audio/revoice with a stubbed synthesizer
+            class DummySynth:
+                voice_label = "dummy-qwen-1.7b"
+
+                def synthesize(self, text: str, wav_path: Path, gender: str = "default") -> None:
+                    samples = [0.1 * math.sin(2 * math.pi * 440 * i / 16000) for i in range(1600)]
+                    generate_audio.write_pcm16_wav(wav_path, samples, 16000)
+
+            audio_maker._get_synth = lambda **kwargs: ("qwen", DummySynth())  # type: ignore[method-assign]
+            code, rv = invoke(
+                "POST",
+                "/api/audio/revoice",
+                {
+                    "clipId": "vocab_bahnhof",
+                    "text": "der Bahnhof",
+                    "targetLang": "de-DE",
+                    "engine": "qwen",
+                    "qwenSize": "1.7b",
+                    "qwenSpeaker": "Aiden",
+                },
+            )
+            self.assertEqual(code, 200)
+            self.assertTrue(rv["ok"])
+            self.assertEqual(rv["engine"], "qwen")
+            self.assertIn("/vocab/audio/revoice_vocab_bahnhof_", rv["audioUrl"])
 
 
 if __name__ == "__main__":

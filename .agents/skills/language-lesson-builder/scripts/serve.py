@@ -1,19 +1,22 @@
 #!/usr/bin/env python3
-"""Local auto-sync + Apple Silicon AI phrase-enrichment server for Language in Your Way.
+"""Local auto-sync + Apple Silicon AI phrase-enrichment + live TTS re-voicing server.
 
-Serves the project directory (lessons/ and vocab/) on http://127.0.0.1:8765
+Serves the project directory (lessons/, examples/, and vocab/) on http://127.0.0.1:8765
 and exposes:
-  GET  /api/health                -> reports autoSync, llmAvailable, llmModel, ttsAvailable
+  GET  /api/health                -> reports autoSync, llmModel, available TTS engines & voices
   GET  /api/vocab/<lang>          -> returns vocab/<lang>.json
   POST /api/vocab/<lang>/sync     -> merges browser statuses/customWords into vocab/<lang>.json
   POST /api/vocab/<lang>/add      -> analyzes ANY highlighted word/phrase with a local MLX LLM
                                      (default: mlx-community/Qwen3.5-4B-MLX-4bit), synthesizes
                                      instant audio via Piper TTS, saves to vocab/<lang>.json,
-                                     rebuilds vocab/<lang>.html, and returns the ready card.
+                                     rebuilds vocab/<lang>.html, and returns the ready card
+  POST /api/audio/revoice         -> re-synthesizes any single audio clip with another TTS engine,
+                                     Qwen size (0.6b / 1.7b / 1.7b-design), voice, Piper voice,
+                                     or Chatterbox Multilingual, and returns the new audio URL
 
 Usage:
-  # Full mode (Apple Silicon Qwen3.5 4B via mlx-lm + instant Piper TTS)
-  uv run --python 3.12 --with mlx-lm --with piper-tts \
+  # Full mode: Qwen3.5 4B (mlx-lm) + Qwen3-TTS / Chatterbox (mlx-audio) + Piper (piper-tts)
+  uv run --python 3.12 --with mlx-lm --with mlx-audio --with piper-tts \
     .agents/skills/language-lesson-builder/scripts/serve.py
 
   # Sync-only mode (Python stdlib, no LLM/TTS)
@@ -33,6 +36,7 @@ import socketserver
 import sys
 import tempfile
 import threading
+import time
 import urllib.parse
 from pathlib import Path
 from typing import Any
@@ -43,6 +47,7 @@ import generate_audio  # noqa: E402
 import vocab_bank  # noqa: E402
 
 LANG_RE = re.compile(r"^[A-Za-z]{2,3}(?:-[A-Za-z0-9]{2,8})?$")
+CLIP_RE = re.compile(r"^[A-Za-z0-9_-]{1,80}$")
 DEFAULT_MLX_MODEL = "mlx-community/Qwen3.5-4B-MLX-4bit"
 
 
@@ -141,26 +146,58 @@ class LocalPhraseAnalyzer:
 
 
 class InstantAudioMaker:
-    """Lazy-loaded Piper TTS synthesizer for instant (~0.1-0.2s) custom phrase audio."""
+    """Lazy-loaded multi-engine TTS synthesizer pool (Piper, Qwen3-TTS, Chatterbox)."""
 
     def __init__(self, enabled: bool = True, piper_voice: str | None = None) -> None:
-        self.enabled = enabled and (
-            importlib.util.find_spec("piper") is not None
-            or importlib.util.find_spec("piper_tts") is not None
-        )
+        avail = generate_audio.detect_available_engines()
+        self.engines = {
+            "qwen": enabled and avail["mlx_audio"],
+            "chatterbox": enabled and avail["chatterbox"],
+            "piper": enabled and avail["piper"],
+        }
+        self.enabled = any(self.engines.values())
         self.piper_voice = piper_voice
-        self._synths: dict[str, Any] = {}
+        self._cache: dict[tuple[Any, ...], Any] = {}
         self._lock = threading.Lock()
 
+    def _get_synth(
+        self,
+        engine: str,
+        target_lang: str,
+        qwen_size: str = generate_audio.DEFAULT_QWEN_SIZE,
+        qwen_speaker: str = "Ryan",
+        qwen_instruct: str | None = None,
+        piper_voice: str | None = None,
+        chatterbox_model: str | None = None,
+    ) -> tuple[str, Any]:
+        cache_key = (
+            engine,
+            target_lang,
+            qwen_size,
+            qwen_speaker,
+            qwen_instruct or "",
+            piper_voice or self.piper_voice or "",
+            chatterbox_model or "",
+        )
+        if cache_key not in self._cache:
+            resolved, synth = generate_audio.create_synthesizer(
+                engine=engine,
+                target_lang=target_lang,
+                qwen_size=qwen_size,
+                qwen_speaker=qwen_speaker,
+                qwen_female_speaker=qwen_speaker,
+                qwen_instruct=qwen_instruct,
+                piper_voice=piper_voice or self.piper_voice,
+                chatterbox_model=chatterbox_model,
+            )
+            self._cache[cache_key] = (resolved, synth)
+        return self._cache[cache_key]
+
     def synthesize_custom(self, target_lang: str, text: str, project_root: Path) -> str | None:
-        if not self.enabled or not text.strip():
+        if not self.engines["piper"] or not text.strip():
             return None
         with self._lock:
-            if target_lang not in self._synths:
-                self._synths[target_lang] = generate_audio.PiperSynthesizer(
-                    target_lang=target_lang, voice_name=self.piper_voice
-                )
-            synth = self._synths[target_lang]
+            _, synth = self._get_synth("piper", target_lang)
             fmt = generate_audio.resolve_audio_format("auto")
             audio_dir = project_root / "vocab" / "audio"
             audio_dir.mkdir(parents=True, exist_ok=True)
@@ -173,6 +210,68 @@ class InstantAudioMaker:
                     synth.synthesize(text.strip(), raw_wav)
                     generate_audio.convert_wav(raw_wav, dest, fmt)
             return f"audio/{fname}"
+
+    def revoice_clip(
+        self,
+        project_root: Path,
+        lesson_dir: Path | None,
+        clip_id: str,
+        text: str,
+        target_lang: str,
+        engine: str,
+        qwen_size: str = generate_audio.DEFAULT_QWEN_SIZE,
+        qwen_speaker: str = "Ryan",
+        qwen_instruct: str | None = None,
+        piper_voice: str | None = None,
+        chatterbox_model: str | None = None,
+    ) -> dict[str, Any]:
+        with self._lock:
+            resolved, synth = self._get_synth(
+                engine=engine,
+                target_lang=target_lang,
+                qwen_size=qwen_size,
+                qwen_speaker=qwen_speaker,
+                qwen_instruct=qwen_instruct,
+                piper_voice=piper_voice,
+                chatterbox_model=chatterbox_model,
+            )
+            fmt = generate_audio.resolve_audio_format("auto")
+
+            # Write into the lesson's audio/ folder if valid & inside project_root, else vocab/audio/
+            if lesson_dir is not None:
+                audio_dir = lesson_dir / "audio"
+                url_prefix = "/" + str(lesson_dir.relative_to(project_root)).replace("\\", "/") + "/audio"
+                fname = f"{clip_id}.{fmt}"
+            else:
+                audio_dir = project_root / "vocab" / "audio"
+                url_prefix = "/vocab/audio"
+                h = hashlib.sha256(f"{clip_id}|{resolved}|{synth.voice_label}|{text}".encode("utf-8")).hexdigest()[:10]
+                fname = f"revoice_{clip_id}_{h}.{fmt}"
+
+            audio_dir.mkdir(parents=True, exist_ok=True)
+            dest = audio_dir / fname
+            with tempfile.TemporaryDirectory() as td:
+                raw_wav = Path(td) / "clip.wav"
+                synth.synthesize(text.strip(), raw_wav)
+                generate_audio.convert_wav(raw_wav, dest, fmt)
+
+            # Update lesson audio/manifest.json if present
+            if lesson_dir is not None:
+                manifest_path = audio_dir / "manifest.json"
+                if manifest_path.exists():
+                    try:
+                        man = json.loads(manifest_path.read_text(encoding="utf-8"))
+                        man.setdefault("audio", {})[clip_id] = f"audio/{fname}"
+                        manifest_path.write_text(json.dumps(man, ensure_ascii=False, indent=2), encoding="utf-8")
+                    except Exception:
+                        pass
+
+            return {
+                "ok": True,
+                "engine": resolved,
+                "voice": synth.voice_label,
+                "audioUrl": f"{url_prefix}/{fname}?v={int(time.time() * 1000)}",
+            }
 
 
 class SyncHandler(http.server.SimpleHTTPRequestHandler):
@@ -198,6 +297,21 @@ class SyncHandler(http.server.SimpleHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(raw)
 
+    def _resolve_safe_lesson_dir(self, lesson_path_url: str | None) -> Path | None:
+        if not lesson_path_url:
+            return None
+        clean = urllib.parse.unquote(lesson_path_url).lstrip("/")
+        candidate = (self.project_root / clean).resolve()
+        if candidate.is_file():
+            candidate = candidate.parent
+        try:
+            candidate.relative_to(self.project_root.resolve())
+        except ValueError:
+            return None
+        if (candidate / "lesson.json").exists():
+            return candidate
+        return None
+
     def do_GET(self) -> None:
         parsed = urllib.parse.urlparse(self.path)
         if parsed.path == "/api/health":
@@ -209,6 +323,10 @@ class SyncHandler(http.server.SimpleHTTPRequestHandler):
                     "llmAvailable": self.analyzer.available,
                     "llmModel": self.analyzer.model_id if self.analyzer.available else None,
                     "ttsAvailable": self.audio_maker.enabled,
+                    "ttsEngines": self.audio_maker.engines,
+                    "qwenSizes": list(generate_audio.QWEN_SIZE_MODELS.keys()),
+                    "qwenSpeakers": list(generate_audio.QWEN_SPEAKERS.keys()),
+                    "piperVoices": generate_audio.PIPER_ALT_VOICES,
                 },
             )
             return
@@ -224,6 +342,46 @@ class SyncHandler(http.server.SimpleHTTPRequestHandler):
 
     def do_POST(self) -> None:
         parsed = urllib.parse.urlparse(self.path)
+
+        if parsed.path == "/api/audio/revoice":
+            try:
+                length = int(self.headers.get("Content-Length", "0"))
+                payload = json.loads(self.rfile.read(length).decode("utf-8"))
+                clip_id = (payload.get("clipId") or "").strip()
+                text = (payload.get("text") or "").strip()
+                target_lang = (payload.get("targetLang") or "de-DE").strip()
+                engine = (payload.get("engine") or "auto").strip()
+                if not clip_id or not CLIP_RE.match(clip_id):
+                    self._send_json(400, {"error": "Valid clipId is required"})
+                    return
+                if not text:
+                    self._send_json(400, {"error": "text is required"})
+                    return
+                if not LANG_RE.match(target_lang):
+                    self._send_json(400, {"error": "Invalid targetLang"})
+                    return
+                if engine not in ("auto", "qwen", "piper", "chatterbox"):
+                    self._send_json(400, {"error": f"Unsupported engine: {engine}"})
+                    return
+
+                lesson_dir = self._resolve_safe_lesson_dir(payload.get("pagePath"))
+                res = self.audio_maker.revoice_clip(
+                    project_root=self.project_root,
+                    lesson_dir=lesson_dir,
+                    clip_id=clip_id,
+                    text=text,
+                    target_lang=target_lang,
+                    engine=engine,
+                    qwen_size=payload.get("qwenSize") or generate_audio.DEFAULT_QWEN_SIZE,
+                    qwen_speaker=payload.get("qwenSpeaker") or "Ryan",
+                    qwen_instruct=payload.get("qwenInstruct") or None,
+                    piper_voice=payload.get("piperVoice") or None,
+                    chatterbox_model=payload.get("chatterboxModel") or None,
+                )
+                self._send_json(200, res)
+            except Exception as exc:
+                self._send_json(500, {"error": str(exc)})
+            return
 
         m_sync = re.match(r"^/api/vocab/([^/]+)/sync$", parsed.path)
         if m_sync:
@@ -322,14 +480,14 @@ class SyncHandler(http.server.SimpleHTTPRequestHandler):
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Run local auto-sync + Apple Silicon AI phrase-enrichment server.")
+    parser = argparse.ArgumentParser(description="Run local auto-sync + AI phrase-enrichment + live TTS server.")
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--port", type=int, default=8765)
     parser.add_argument("--root", default=None, help="Project root directory")
     parser.add_argument("--llm-model", default=DEFAULT_MLX_MODEL, help="MLX LLM repo for phrase analysis")
     parser.add_argument("--no-llm", action="store_true", help="Disable local MLX LLM")
-    parser.add_argument("--no-tts", action="store_true", help="Disable instant Piper TTS")
-    parser.add_argument("--piper-voice", default=None, help="Override Piper voice ID")
+    parser.add_argument("--no-tts", action="store_true", help="Disable local TTS engines")
+    parser.add_argument("--piper-voice", default=None, help="Override default Piper voice ID")
     args = parser.parse_args()
 
     root = vocab_bank.find_project_root(Path(args.root).resolve() if args.root else None)
@@ -348,7 +506,7 @@ def main() -> int:
         print(f"Serving {root} at http://{args.host}:{args.port}/")
         print(f"  Master vocabulary hub : http://{args.host}:{args.port}/vocab/")
         print(f"  Local MLX LLM         : {analyzer.model_id if analyzer.available else 'disabled (install mlx-lm)'}")
-        print(f"  Instant Piper TTS     : {'enabled' if audio_maker.enabled else 'disabled'}")
+        print(f"  TTS engines           : {audio_maker.engines}")
         print("  Press Ctrl+C to stop.")
         try:
             httpd.serve_forever()

@@ -3,9 +3,9 @@ name: language-lesson-builder
 description: >-
   Turns foreign-language content (book page photos, texts, articles, dialogues,
   subtitles, or vocabulary lists) into interactive offline HTML lessons with 10
-  exercise formats and open-source TTS audio (Qwen3-TTS or Piper TTS). Use when
-  the user wants to create a language learning HTML page, interactive workbook,
-  or exercises from foreign-language material.
+  exercise formats and open-source TTS audio (Qwen3-TTS, Chatterbox Multilingual,
+  or Piper TTS). Use when the user wants to create a language learning HTML page,
+  interactive workbook, or exercises from foreign-language material.
 ---
 
 # Language Lesson Builder
@@ -51,9 +51,10 @@ Ensure every lesson includes all 10 interactive formats with free navigation:
 You MUST run [build_lesson.py](./scripts/build_lesson.py) yourself so the user receives a ready-to-open lesson with real generated audio — **never** leave audio generation as manual CLI commands for the user to run.
 
 Engine selection rules:
-- Honor the user's explicit choice (`--engine qwen` or `--engine piper`, plus `--embed` if they want a single self-contained HTML file).
-- Otherwise default to **Qwen3-TTS** (`--engine qwen`) on Apple Silicon Macs or CUDA GPUs when `targetLang` is one of Qwen's 10 languages (`de, en, fr, es, it, pt, ru, zh, ja, ko`), and **Piper TTS** (`--engine piper`) for all other languages (50+ supported) or CPU-only machines.
-- If the preferred engine fails to install or run in the environment, automatically fall back to the other open-source engine (`qwen` ↔ `piper`) rather than shipping a silent lesson. Only use `--engine none` if the user explicitly asks to skip audio.
+- Honor the user's explicit choice (`--engine qwen`, `--engine chatterbox`, or `--engine piper`, plus `--qwen-size 0.6b|1.7b|1.7b-design`, `--qwen-speaker`, `--qwen-female-speaker`, `--qwen-instruct`, `--piper-voice`, `--chatterbox-ref`, and `--embed`).
+- Otherwise default to **Qwen3-TTS** (`--engine qwen --qwen-size 0.6b`) on Apple Silicon Macs when `targetLang` is one of Qwen's 10 languages (`de, en, fr, es, it, pt, ru, zh, ja, ko`), **Chatterbox Multilingual** (`--engine chatterbox`) for its 23 languages when desired, and **Piper TTS** (`--engine piper`) for all other languages (50+ supported) or fastest synthesis.
+- If the user dislikes a voice or pronunciation, immediately re-run `build_lesson.py` with another `--qwen-size` (`1.7b` or `1.7b-design`), another speaker, `--engine chatterbox`, or `--engine piper` — `lesson.json` stays untouched and the audio cache automatically regenerates for the new engine/voice.
+- If the preferred engine fails in the environment, automatically fall back to another open-source engine rather than shipping a silent lesson. Only use `--engine none` if the user explicitly asks to skip audio.
 
 Run validation first, then build with `uv run` (isolated Python 3.12 env, zero global installs):
 
@@ -62,12 +63,17 @@ Run validation first, then build with `uv run` (isolated Python 3.12 env, zero g
 python3 .agents/skills/language-lesson-builder/scripts/build_lesson.py \
   --lesson lessons/<slug>/lesson.json --validate-only
 
-# 2a. Build with Qwen3-TTS on Apple Silicon (natural intonation, multi-speaker dialogues)
+# 2a. Qwen3-TTS (choose --qwen-size 0.6b | 1.7b | 1.7b-design and speakers)
 uv run --python 3.12 --with mlx-audio \
   .agents/skills/language-lesson-builder/scripts/build_lesson.py \
-  --lesson lessons/<slug>/lesson.json --engine qwen
+  --lesson lessons/<slug>/lesson.json --engine qwen --qwen-size 1.7b --qwen-speaker Ryan --qwen-female-speaker Serena
 
-# 2b. Or build with Piper TTS (fast CPU ONNX, 50+ languages)
+# 2b. Chatterbox Multilingual (23 languages, optional --chatterbox-ref ref.wav)
+uv run --python 3.12 --with mlx-audio \
+  .agents/skills/language-lesson-builder/scripts/build_lesson.py \
+  --lesson lessons/<slug>/lesson.json --engine chatterbox
+
+# 2c. Piper TTS (fast CPU ONNX, 50+ languages, optional --piper-voice)
 uv run --python 3.12 --with piper-tts \
   .agents/skills/language-lesson-builder/scripts/build_lesson.py \
   --lesson lessons/<slug>/lesson.json --engine piper

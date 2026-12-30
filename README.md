@@ -1,6 +1,6 @@
 # Language in Your Way
 
-A portable **AI Agent Skill** (`language-lesson-builder`) that turns any foreign-language material—book page photos, articles, dialogues, subtitles, or vocabulary lists—into an interactive, offline-ready HTML workbook with **10 exercise formats**, **local open-source TTS audio** (**Qwen3-TTS** and **Piper TTS**), an **auto-populating personal vocabulary bank**, and **LingQ-style click/highlight phrase learning**.
+A portable **AI Agent Skill** (`language-lesson-builder`) that turns any foreign-language material—book page photos, articles, dialogues, subtitles, or vocabulary lists—into an interactive, offline-ready HTML workbook with **10 exercise formats**, **local open-source TTS audio** (**Qwen3-TTS**, **Chatterbox Multilingual**, and **Piper TTS**), an **auto-populating personal vocabulary bank**, and **LingQ-style click/highlight phrase learning**.
 
 Works with **Antigravity**, **Claude Code**, **Codex CLI**, and **Cursor**.
 
@@ -19,9 +19,10 @@ Works with **Antigravity**, **Claude Code**, **Codex CLI**, and **Cursor**.
   8. **Listening Lab** — audio comprehension + dictation with scrubbable players and adjustable playback speed (`0.5x`–`1.5x`).
   9. **Dialogue Role-Play** — chat-style interactive scenes with distinct male/female voices in Qwen3-TTS and feedback before advancing.
   10. **Spot the Mistake** — click the erroneous word and fix realistic learner errors.
-- **Per-Clip Audio Player:** Every audio clip includes Play/Pause, a seek/scrub slider with timestamps, and independent speed control (`0.5x`–`1.5x`) with pitch preservation.
-- **Open-Source Local TTS (Switchable):**
-  - **Qwen3-TTS** (`mlx-audio` on Apple Silicon) — natural intonation, multi-speaker dialogues across 10 major languages.
+- **Per-Clip Audio Player:** Every audio clip includes Play/Pause, a seek/scrub slider with timestamps, independent speed control (`0.5x`–`1.5x`) with pitch preservation, and a **live `🔄` re-voice picker** (when running `serve.py`) to instantly try another TTS model or voice on any single clip.
+- **Open-Source Local TTS (Fully Switchable):**
+  - **Qwen3-TTS** (`mlx-audio` on Apple Silicon) — choose size (`0.6b`, `1.7b`, or `1.7b-design` VoiceDesign) and voice (9 preset speakers or custom text description) across 10 major languages.
+  - **Chatterbox Multilingual** (`mlx-audio`, MIT) — expressive speech across 23 languages with optional zero-shot voice cloning.
   - **Piper TTS** (`piper-tts`, ONNX CPU) — blazing fast (~3–5 sec/lesson), 50+ languages, tiny ~60 MB voice models.
   - Output as a lightweight folder (`index.html` + `audio/*.m4a` or `*.mp3`) **or** add `--embed` for a single self-contained standalone `.html` file.
 - **Auto-Populating Personal Vocabulary Bank (`vocab/<lang>.json` + `vocab/<lang>.html`):**
@@ -72,11 +73,17 @@ uv run --python 3.12 --with piper-tts \
   --lesson examples/berlin-coffee-shop/lesson.json \
   --engine piper --no-vocab-sync
 
-# Or build with Qwen3-TTS on Apple Silicon Mac
+# Or build with Qwen3-TTS (pick --qwen-size 0.6b | 1.7b | 1.7b-design and speakers)
 uv run --python 3.12 --with mlx-audio \
   .agents/skills/language-lesson-builder/scripts/build_lesson.py \
   --lesson examples/berlin-coffee-shop/lesson.json \
-  --engine qwen --no-vocab-sync
+  --engine qwen --qwen-size 1.7b --qwen-speaker Ryan --qwen-female-speaker Serena --no-vocab-sync
+
+# Or build with Chatterbox Multilingual (23 languages)
+uv run --python 3.12 --with mlx-audio \
+  .agents/skills/language-lesson-builder/scripts/build_lesson.py \
+  --lesson examples/berlin-coffee-shop/lesson.json \
+  --engine chatterbox --no-vocab-sync
 
 # Add --embed to also produce a single self-contained standalone HTML file
 ```
@@ -90,12 +97,12 @@ Then open `examples/berlin-coffee-shop/index.html` in any browser.
 Lessons work 100% offline via `file://` (with JSON progress export/import). Run `serve.py` whenever you want real-time saving to `vocab/<lang>.json` and 1-click AI phrase breakdown + audio while reading:
 
 ```bash
-# Full mode: Qwen3.5 4B via mlx-lm + instant Piper TTS
-uv run --python 3.12 --with mlx-lm --with piper-tts \
+# Full mode: Qwen3.5 4B (mlx-lm) + Qwen3-TTS/Chatterbox (mlx-audio) + Piper (piper-tts)
+uv run --python 3.12 --with mlx-lm --with mlx-audio --with piper-tts \
   .agents/skills/language-lesson-builder/scripts/serve.py
 
-# Switch local MLX model (e.g. Qwen3.5 9B or Gemma 4 E4B)
-uv run --python 3.12 --with mlx-lm --with piper-tts \
+# Switch local MLX LLM (e.g. Qwen3.5 9B or Gemma 4 E4B)
+uv run --python 3.12 --with mlx-lm --with mlx-audio --with piper-tts \
   .agents/skills/language-lesson-builder/scripts/serve.py \
   --llm-model mlx-community/gemma-4-e4b-it-4bit
 

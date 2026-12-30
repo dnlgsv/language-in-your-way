@@ -176,13 +176,19 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Validate lesson.json, generate TTS audio, and build HTML lesson.")
     parser.add_argument("--lesson", required=True, help="Path to lesson.json")
     parser.add_argument("--out-dir", default=None, help="Output lesson folder (default: parent folder of lesson.json)")
-    parser.add_argument("--engine", choices=["auto", "qwen", "piper", "none"], default="auto",
-                        help="TTS engine (qwen, piper, auto, or none to skip synthesis)")
+    parser.add_argument("--engine", choices=["auto", "qwen", "piper", "chatterbox", "none"], default="auto",
+                        help="TTS engine (qwen, piper, chatterbox, auto, or none to skip synthesis)")
     parser.add_argument("--format", choices=["auto", "mp3", "m4a", "wav"], default="auto")
+    parser.add_argument("--qwen-size", choices=list(generate_audio.QWEN_SIZE_MODELS.keys()),
+                        default=generate_audio.DEFAULT_QWEN_SIZE,
+                        help="Qwen3-TTS preset size (0.6b, 1.7b, 1.7b-design)")
     parser.add_argument("--qwen-model", default=None)
     parser.add_argument("--qwen-speaker", default="Ryan")
     parser.add_argument("--qwen-female-speaker", default="Serena")
+    parser.add_argument("--qwen-instruct", default=None)
     parser.add_argument("--piper-voice", default=None)
+    parser.add_argument("--chatterbox-model", default=None)
+    parser.add_argument("--chatterbox-ref", default=None)
     parser.add_argument("--embed", action="store_true",
                         help="Embed audio as base64 data URIs into a single self-contained HTML file")
     parser.add_argument("--embed-out", default=None,
@@ -218,10 +224,14 @@ def main() -> int:
             out_dir=audio_dir,
             engine=args.engine,
             audio_format=args.format,
+            qwen_size=args.qwen_size,
             qwen_model=args.qwen_model,
             qwen_speaker=args.qwen_speaker,
             qwen_female_speaker=args.qwen_female_speaker,
+            qwen_instruct=args.qwen_instruct,
             piper_voice=args.piper_voice,
+            chatterbox_model=args.chatterbox_model,
+            chatterbox_ref=args.chatterbox_ref,
         )
         (audio_dir / "manifest.json").write_text(
             json.dumps({"audio": audio_map, "audioMeta": audio_meta}, ensure_ascii=False, indent=2),

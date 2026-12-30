@@ -226,6 +226,11 @@
       cursor: pointer; flex-shrink: 0; outline: none;
     }
     .ap-speed:hover, .ap-speed:focus { border-color: var(--primary); }
+    .ap-revoice {
+      border: 1px solid var(--border); background: var(--surface-2); color: var(--text-muted);
+      border-radius: 7px; padding: 3px 6px; font-size: 11.5px; cursor: pointer; flex-shrink: 0;
+    }
+    .ap-revoice:hover { border-color: var(--primary); color: var(--primary); background: var(--primary-soft); }
     .audio-dock {
       margin-top: 14px; padding: 10px 14px; border-radius: 12px;
       background: var(--bg); border: 1px solid var(--border);
@@ -607,7 +612,15 @@
   const WORD_GLOSSARY = LESSON_DATA.wordGlossary || {};
   const HAS_PREGENERATED_AUDIO = Object.keys(AUDIO_MAP).length > 0;
   let autoSyncOnline = false;
-  let serverCaps = { llmAvailable: false, llmModel: null, ttsAvailable: false };
+  let serverCaps = {
+    llmAvailable: false,
+    llmModel: null,
+    ttsAvailable: false,
+    ttsEngines: { qwen: false, piper: false, chatterbox: false },
+    qwenSizes: ["0.6b", "1.7b", "1.7b-design"],
+    qwenSpeakers: ["Ryan", "Aiden", "Uncle_Fu", "Dylan", "Eric", "Serena", "Vivian", "Ono_Anna", "Sohee"],
+    piperVoices: {}
+  };
   let autoSyncTimer = null;
 
   const MODULES = [
@@ -764,8 +777,13 @@
         serverCaps = {
           llmAvailable: Boolean(h.llmAvailable),
           llmModel: h.llmModel || null,
-          ttsAvailable: Boolean(h.ttsAvailable)
+          ttsAvailable: Boolean(h.ttsAvailable),
+          ttsEngines: h.ttsEngines || { qwen: false, piper: false, chatterbox: false },
+          qwenSizes: h.qwenSizes || serverCaps.qwenSizes,
+          qwenSpeakers: h.qwenSpeakers || serverCaps.qwenSpeakers,
+          piperVoices: h.piperVoices || {}
         };
+        renderMain();
         const vr = await fetch(`/api/vocab/${encodeURIComponent(LESSON_DATA.meta.targetLang)}`, { cache: "no-store" });
         if (vr.ok) {
           const remote = await vr.json();
@@ -938,6 +956,7 @@
     const hasFile = Boolean(clipId && AUDIO_MAP[clipId]);
     const cls = ["audio-player", opts.full ? "full" : "", opts.compact ? "compact" : ""].filter(Boolean).join(" ");
     const stopProp = opts.stopProp ? ' onclick="event.stopPropagation()"' : "";
+    const showRevoice = autoSyncOnline && serverCaps.ttsAvailable && Boolean(clipId);
     return `
       <div class="${cls}" data-ap-clip="${escapeHtml(clipId || "")}" data-ap-fallback="${escapeHtml(fallbackText || "")}"${stopProp}>
         <button type="button" class="ap-play" title="Play / Pause" aria-label="Play or pause">▶</button>
@@ -946,7 +965,113 @@
         <select class="ap-speed" title="Playback speed" aria-label="Playback speed">
           ${SPEED_OPTIONS.map(s => `<option value="${s}" ${Math.abs(rate - s) < 0.01 ? "selected" : ""}>${s}x</option>`).join("")}
         </select>
+        ${showRevoice ? `<button type="button" class="ap-revoice" title="Try another TTS model / voice for this clip" aria-label="Switch voice">🔄</button>` : ""}
       </div>`;
+  }
+
+  function openRevoicePopover(clipId, text, anchorRect) {
+    const pop = document.getElementById("selPopover");
+    if (!pop) return;
+    const eng = serverCaps.ttsEngines || {};
+    const langPrefix = LESSON_DATA.meta.targetLang.split("-")[0].toLowerCase();
+    const piperPresets = (serverCaps.piperVoices && serverCaps.piperVoices[langPrefix]) || [];
+
+    const engineOptions = [];
+    if (eng.qwen) {
+      engineOptions.push(["qwen:0.6b", "Qwen3-TTS 0.6B (Fast)"]);
+      engineOptions.push(["qwen:1.7b", "Qwen3-TTS 1.7B (High Quality)"]);
+      engineOptions.push(["qwen:1.7b-design", "Qwen3-TTS 1.7B VoiceDesign"]);
+    }
+    if (eng.chatterbox) engineOptions.push(["chatterbox:", "Chatterbox Multilingual (23 langs)"]);
+    if (eng.piper) engineOptions.push(["piper:", "Piper TTS (Fast CPU)"]);
+
+    if (!engineOptions.length) return;
+
+    pop.innerHTML = `
+      <div class="sel-pop-head">
+        <div class="sel-pop-phrase">Re-Voice Clip</div>
+        <button type="button" class="btn btn-sm btn-ghost" id="rvClose" style="padding:2px 6px;">✕</button>
+      </div>
+      <div class="sel-pop-ctx">"${escapeHtml(text.slice(0, 140))}${text.length > 140 ? "..." : ""}"</div>
+      <label style="display:block;font-size:12px;font-weight:700;color:var(--text-muted);margin-bottom:4px;">Model / Engine</label>
+      <select class="sel-pop-input" id="rvEngine">
+        ${engineOptions.map(([v, lbl]) => `<option value="${escapeHtml(v)}">${escapeHtml(lbl)}</option>`).join("")}
+      </select>
+      <div id="rvVoiceWrap"></div>
+      <button type="button" class="btn btn-primary btn-sm" id="rvRunBtn" style="width:100%;">Regenerate & Play</button>
+      <div id="rvStatus" style="font-size:12px;color:var(--text-muted);margin-top:6px;"></div>
+    `;
+
+    const topPos = Math.min(window.innerHeight - 280, Math.max(12, anchorRect.bottom + 8));
+    const leftPos = Math.min(window.innerWidth - 336, Math.max(12, anchorRect.left - 120));
+    pop.style.top = topPos + "px";
+    pop.style.left = leftPos + "px";
+    pop.classList.add("open");
+
+    const engSel = document.getElementById("rvEngine");
+    const voiceWrap = document.getElementById("rvVoiceWrap");
+
+    function renderVoiceFields() {
+      const [engine, size] = engSel.value.split(":");
+      if (engine === "qwen" && size !== "1.7b-design") {
+        voiceWrap.innerHTML = `
+          <label style="display:block;font-size:12px;font-weight:700;color:var(--text-muted);margin-bottom:4px;">Speaker</label>
+          <select class="sel-pop-input" id="rvSpeaker">
+            ${serverCaps.qwenSpeakers.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join("")}
+          </select>`;
+      } else if (engine === "qwen" && size === "1.7b-design") {
+        voiceWrap.innerHTML = `
+          <label style="display:block;font-size:12px;font-weight:700;color:var(--text-muted);margin-bottom:4px;">Voice Description</label>
+          <input class="sel-pop-input" id="rvInstruct" value="Warm native studio narrator, clear pronunciation" />`;
+      } else if (engine === "piper") {
+        voiceWrap.innerHTML = `
+          <label style="display:block;font-size:12px;font-weight:700;color:var(--text-muted);margin-bottom:4px;">Piper Voice</label>
+          ${piperPresets.length ? `
+            <select class="sel-pop-input" id="rvPiper">
+              ${piperPresets.map(v => `<option value="${escapeHtml(v)}">${escapeHtml(v)}</option>`).join("")}
+            </select>` : `<input class="sel-pop-input" id="rvPiper" placeholder="Default voice for ${escapeHtml(LESSON_DATA.meta.targetLang)}" />`}`;
+      } else {
+        voiceWrap.innerHTML = `<div style="font-size:12px;color:var(--text-muted);margin-bottom:8px;">Uses Chatterbox Multilingual v3 for ${escapeHtml(LESSON_DATA.meta.targetLang)}.</div>`;
+      }
+    }
+
+    engSel.addEventListener("change", renderVoiceFields);
+    renderVoiceFields();
+    document.getElementById("rvClose").addEventListener("click", closeSelPopover);
+
+    document.getElementById("rvRunBtn").addEventListener("click", async () => {
+      const btn = document.getElementById("rvRunBtn");
+      const statusEl = document.getElementById("rvStatus");
+      const [engine, size] = engSel.value.split(":");
+      btn.disabled = true;
+      statusEl.textContent = "Synthesizing audio (first load of a model may take a few seconds)...";
+      try {
+        const resp = await fetch("/api/audio/revoice", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            clipId,
+            text,
+            targetLang: LESSON_DATA.meta.targetLang,
+            pagePath: location.pathname,
+            engine,
+            qwenSize: size || "0.6b",
+            qwenSpeaker: document.getElementById("rvSpeaker") ? document.getElementById("rvSpeaker").value : "Ryan",
+            qwenInstruct: document.getElementById("rvInstruct") ? document.getElementById("rvInstruct").value : null,
+            piperVoice: document.getElementById("rvPiper") ? document.getElementById("rvPiper").value : null
+          })
+        });
+        const data = await resp.json();
+        if (!resp.ok || !data.ok) throw new Error(data.error || "Re-voice failed");
+        AUDIO_MAP[clipId] = data.audioUrl;
+        closeSelPopover();
+        renderMain();
+        playAudio(clipId, text);
+      } catch (err) {
+        statusEl.textContent = "Error: " + err.message;
+        btn.disabled = false;
+      }
+    });
   }
 
   function bindAudioPlayers(root) {
@@ -1071,6 +1196,14 @@
           audio.webkitPreservesPitch = true;
         }
       });
+
+      const revoiceBtn = el.querySelector(".ap-revoice");
+      if (revoiceBtn) {
+        revoiceBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          openRevoicePopover(clipId, fallbackText || "", revoiceBtn.getBoundingClientRect());
+        });
+      }
     });
   }
 
@@ -1208,7 +1341,13 @@
 
     const ttsBadge = document.getElementById("ttsBadge");
     if (HAS_PREGENERATED_AUDIO) {
-      const label = AUDIO_META.engine === "qwen" ? "Qwen3-TTS" : AUDIO_META.engine === "piper" ? "Piper TTS" : "Audio";
+      const label = AUDIO_META.engine === "qwen"
+        ? "Qwen3-TTS"
+        : AUDIO_META.engine === "chatterbox"
+          ? "Chatterbox"
+          : AUDIO_META.engine === "piper"
+            ? "Piper TTS"
+            : "Audio";
       ttsBadge.textContent = label + (AUDIO_META.embedded ? " · Embedded" : "");
       ttsBadge.className = "badge badge-success";
     } else {
